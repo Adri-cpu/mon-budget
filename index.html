@@ -8,7 +8,170 @@
   <meta name="apple-mobile-web-app-title" content="Mon Budget" />
   <meta name="theme-color" content="#F4F5F7" />
   <title>Mon Budget</title>
-  <link rel="apple-touch-icon" href="https://adri-cpu.github.io/mon-budget/icon.png">
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3" />
+  <link id="apple-touch-icon-pre" rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png?v=3" />
+  <link id="favicon-png" rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=3" />
+  <script>
+    /* =========================================================================
+       ICÔNE D'ÉCRAN D'ACCUEIL iOS GARANTIE (VRAI PNG 180x180 OPAQUE PASTEL ¥)
+       Convertit automatiquement icon.png (même si c'est un JPEG renommé) en vrai
+       PNG binaire 180x180 base64 immédiat pour Safari "Sur l'écran d'accueil".
+       ========================================================================= */
+    (function () {
+      function applyHref(dataUrl) {
+        ['apple-touch-icon', 'apple-touch-icon-pre', 'favicon-png'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.setAttribute('href', dataUrl);
+        });
+      }
+
+      function maybeDownloadPng(canvas) {
+        if (window.location.search.indexOf('download-icon=1') === -1) return;
+        if (window.__monBudgetIconDownloaded) return;
+        window.__monBudgetIconDownloaded = true;
+        if (canvas.toBlob) {
+          canvas.toBlob(function (blob) {
+            if (!blob) return;
+            var u = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = u;
+            a.download = 'apple-touch-icon.png';
+            document.addEventListener('DOMContentLoaded', function () {
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+            });
+            if (document.body) {
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+            }
+          }, 'image/png');
+        }
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawFallbackPastelYen(canvas) {
+        var ctx = canvas.getContext('2d');
+        // Fond pastel crème-pêche opaque (zéro transparence pour éviter le fond noir iOS)
+        var bgGrad = ctx.createLinearGradient(0, 0, 180, 180);
+        bgGrad.addColorStop(0, '#FBF1EC');
+        bgGrad.addColorStop(1, '#F5E4DC');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 180, 180);
+
+        // Halo doux central
+        var glow = ctx.createRadialGradient(90, 86, 10, 90, 90, 85);
+        glow.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+        glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 180, 180);
+
+        // Symbole ¥ stylisé pastel rose-pêche nacré (zone de sécurité 80 %)
+        ctx.save();
+        ctx.shadowColor = 'rgba(185, 136, 116, 0.24)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+
+        var yenGrad = ctx.createLinearGradient(46, 36, 134, 146);
+        yenGrad.addColorStop(0, '#F7DFD4');
+        yenGrad.addColorStop(0.5, '#E9C5B5');
+        yenGrad.addColorStop(1, '#DFB5A3');
+
+        ctx.fillStyle = yenGrad;
+        ctx.strokeStyle = '#D5AA98';
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // Tracé géométrique net du ¥
+        ctx.beginPath();
+        ctx.moveTo(49, 38);
+        ctx.lineTo(66, 38);
+        ctx.lineTo(90, 81);
+        ctx.lineTo(114, 38);
+        ctx.lineTo(131, 38);
+        ctx.lineTo(98, 94);
+        ctx.lineTo(98, 142);
+        ctx.lineTo(82, 142);
+        ctx.lineTo(82, 94);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Deux barres horizontales arrondies du ¥
+        roundRectPath(ctx, 60, 97, 60, 10, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        roundRectPath(ctx, 60, 115, 60, 10, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Reflet verre subtil en haut
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(52, 40);
+        ctx.lineTo(65, 40);
+        ctx.moveTo(115, 40);
+        ctx.lineTo(128, 40);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        drawFallbackPastelYen(canvas);
+        var fallbackPngUrl = canvas.toDataURL('image/png');
+        applyHref(fallbackPngUrl);
+
+        // Si icon.png est présent sur GitHub Pages, on le convertit en vrai PNG 180x180 opaque
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          try {
+            var c2 = document.createElement('canvas');
+            c2.width = 180;
+            c2.height = 180;
+            var ctx2 = c2.getContext('2d');
+            ctx2.fillStyle = '#F8ECE6';
+            ctx2.fillRect(0, 0, 180, 180);
+            ctx2.drawImage(img, 0, 0, 180, 180);
+            var realPngUrl = c2.toDataURL('image/png');
+            applyHref(realPngUrl);
+            maybeDownloadPng(c2);
+          } catch (err) {
+            maybeDownloadPng(canvas);
+          }
+        };
+        img.onerror = function () {
+          maybeDownloadPng(canvas);
+        };
+        img.src = './icon.png?v=3';
+      } catch (e) {
+        // Fallback silencieux si canvas bloqué
+      }
+    })();
+  </script>
   <style>
     /* =========================================================================
        DESIGN MINIMALISTE DOUX (STYLE iOS / BUDDY) — 100 % AUTONOME (ZÉRO CDN)
@@ -86,7 +249,7 @@
       max-width: 500px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: 20px 16px calc(var(--nav-h) + 96px + env(safe-area-inset-bottom, 0px));
+      padding: 20px 16px calc(110px + env(safe-area-inset-bottom, 0px));
     }
 
     @media (min-width: 640px) {
@@ -545,40 +708,45 @@
     }
 
     /* =========================================================================
-       BARRE DE NAVIGATION INFÉRIEURE : 5 ICÔNES UNIQUEMENT, ZÉRO TEXTE
+       BARRE DE NAVIGATION INFÉRIEURE FLOTTANTE & TRANSPARENTE (STYLE INSTAGRAM iOS)
+       5 ICÔNES UNIQUEMENT, ZÉRO TEXTE
        ========================================================================= */
     .tabbar {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      width: calc(100% - 32px);
+      max-width: 400px;
+      height: 60px;
+      border-radius: 999px;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(15, 23, 42, 0.06);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06);
+      padding: 0 8px;
     }
 
     .tabbar-inner {
-      max-width: 500px;
-      margin: 0 auto;
-      height: var(--nav-h);
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: space-around;
-      padding: 0 10px;
     }
 
     .tab-icon-btn {
       position: relative;
       width: 52px;
-      height: 46px;
-      border-radius: 15px;
+      height: 44px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #94A3B8;
+      color: #8E95A2;
+      background: transparent;
       transition: color 0.18s ease, background 0.18s ease, transform 0.12s ease;
     }
 
@@ -587,35 +755,8 @@
     }
 
     .tab-icon-btn.active {
-      color: var(--text);
-    }
-
-    .tab-icon-btn.active::after {
-      content: "";
-      position: absolute;
-      bottom: 4px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--text);
-    }
-
-    .tab-icon-center {
-      width: 52px;
-      height: 44px;
-      border-radius: 15px;
-      background: var(--surface-subtle);
-      color: #64748B;
-    }
-
-    .tab-icon-center.active {
-      background: var(--accent);
-      color: #FFFFFF;
-      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.18);
-    }
-
-    .tab-icon-center.active::after {
-      display: none;
+      color: #111827;
+      background: rgba(17, 24, 39, 0.07);
     }
 
     .tab-svg {
@@ -624,12 +765,12 @@
       display: block;
     }
 
-    /* Bouton flottant + (FAB) */
+    /* Bouton flottant + (FAB) positionné proprement au-dessus de la barre flottante */
     .fab-layer {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
       z-index: 35;
       pointer-events: none;
     }
@@ -1329,8 +1470,31 @@
     function loadInitialState() {
       loadCloudConfig();
       try {
-        // Lecture de la clé principale (ou migration douce depuis l'ancienne clé v1 si présente)
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mon_budget_yen_v1');
+        // Détection automatique et réutilisation sans aucune perte des clés localStorage existantes
+        let raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('mon_budget_yen_v1') ||
+          localStorage.getItem('mon_budget_state_v1');
+
+        if (!raw) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k) continue;
+            try {
+              const candidate = localStorage.getItem(k);
+              if (candidate && candidate.includes('"months"') && candidate.includes('"categories"')) {
+                const testObj = JSON.parse(candidate);
+                if (testObj && testObj.months && Array.isArray(testObj.categories)) {
+                  raw = candidate;
+                  break;
+                }
+              }
+            } catch (err) {
+              // ignore
+            }
+          }
+        }
+
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months && Array.isArray(parsed.categories)) {
@@ -1368,7 +1532,24 @@
        ========================================================================= */
     function loadCloudConfig() {
       try {
-        const raw = localStorage.getItem(CLOUD_CFG_KEY) || localStorage.getItem('mon_budget_yen_github_cfg_v1');
+        let raw =
+          localStorage.getItem(CLOUD_CFG_KEY) ||
+          localStorage.getItem('mon_budget_yen_github_cfg_v1') ||
+          localStorage.getItem('mon_budget_gh_sync_v1') ||
+          localStorage.getItem('mon_budget_sync');
+
+        if (!raw) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k) continue;
+            const val = localStorage.getItem(k) || '';
+            if (val.includes('ghp_') || val.includes('github_pat_')) {
+              raw = val;
+              break;
+            }
+          }
+        }
+
         if (raw) {
           const cfg = JSON.parse(raw);
           cloud.token = String(cfg.token || '').trim();
@@ -1458,13 +1639,23 @@
     async function findExistingBudgetGist() {
       const list = await githubRequest('https://api.github.com/gists?per_page=100');
       if (!Array.isArray(list)) return null;
-      const match = list.find(g => g && g.files && g.files[GIST_FILENAME]);
+      const match = list.find(g => {
+        if (!g || !g.files) return false;
+        if (g.files[GIST_FILENAME] || g.files['mon-budget-yen.json'] || g.files['mon-budget.json']) return true;
+        return typeof g.description === 'string' && g.description.includes('Mon Budget');
+      });
       return match ? match.id : null;
     }
 
     async function readBudgetFromGist(gistId) {
       const gist = await githubRequest(`https://api.github.com/gists/${encodeURIComponent(gistId)}`);
-      const fileObj = gist && gist.files ? gist.files[GIST_FILENAME] : null;
+      const files = (gist && gist.files) ? gist.files : {};
+      const fileObj =
+        files[GIST_FILENAME] ||
+        files['mon-budget-yen.json'] ||
+        files['mon-budget.json'] ||
+        Object.values(files).find(f => f && typeof f.filename === 'string' && f.filename.endsWith('.json')) ||
+        null;
       if (!fileObj) {
         return null;
       }
