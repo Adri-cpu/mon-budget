@@ -1,0 +1,3768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mon Budget" />
+  <meta name="theme-color" content="#F4F5F7" />
+  <title>Mon Budget — ¥</title>
+  <style>
+    /* =========================================================================
+       DESIGN MINIMALISTE DOUX (BUDDY / iOS) — 100 % AUTONOME (ZÉRO CDN)
+       ========================================================================= */
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-subtle: #F7F8FA;
+      --surface-pill: #EEF0F4;
+      --track-bg: #EAECEF;
+      --border: rgba(15, 23, 42, 0.055);
+      --border-strong: rgba(15, 23, 42, 0.11);
+      --text: #111827;
+      --text-secondary: #6B7280;
+      --text-tertiary: #9CA3AF;
+      --accent: #111827;
+      --blue: #3B82F6;
+      --blue-soft: #EFF6FF;
+      --green: #10B981;
+      --green-dark: #059669;
+      --green-soft: #ECFDF5;
+      --red: #EF4444;
+      --red-dark: #DC2626;
+      --red-soft: #FEF2F2;
+      --amber: #F59E0B;
+      --amber-dark: #B45309;
+      --amber-soft: #FFFBEB;
+      --radius-card: 22px;
+      --radius-inner: 16px;
+      --radius-input: 14px;
+      --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.04);
+      --shadow-fab: 0 12px 28px rgba(17, 24, 39, 0.22);
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100%;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Conteneur centré mobile-first confortable sur iPhone, iPad & Desktop */
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 20px 16px calc(var(--nav-h) + 96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 640px) {
+      .app-container {
+        padding-top: 28px;
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+    }
+
+    /* En-tête d'écran */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 0 2px;
+    }
+
+    .screen-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+      margin: 0 0 2px;
+    }
+
+    .screen-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    /* Cartes blanches douces */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-hero {
+      padding: 24px 22px 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Hero Montant Restant */
+    .hero-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hero-value {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin: 8px 0 18px;
+      color: var(--text);
+    }
+
+    .hero-value.negative {
+      color: var(--red-dark);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-pill {
+      background: var(--surface-subtle);
+      border-radius: 14px;
+      padding: 10px 11px;
+      text-align: left;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    button.metric-pill:hover {
+      background: var(--surface-pill);
+    }
+
+    button.metric-pill:active {
+      transform: scale(0.98);
+    }
+
+    .metric-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Boutons & badges doux */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-pill:active { transform: scale(0.96); }
+
+    .btn-pill-subtle {
+      background: var(--surface-subtle);
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text);
+    }
+
+    .btn-pill-subtle:hover {
+      background: var(--surface-pill);
+    }
+
+    .btn-pill-dark {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .chip-green { background: var(--green-soft); color: var(--green-dark); }
+    .chip-red { background: var(--red-soft); color: var(--red-dark); }
+    .chip-amber { background: var(--amber-soft); color: var(--amber-dark); }
+    .chip-blue { background: var(--blue-soft); color: var(--blue); }
+    .chip-neutral { background: var(--surface-subtle); color: var(--text-secondary); }
+
+    /* Sélecteur segmenté style iOS */
+    .segmented-control {
+      display: inline-flex;
+      background: var(--surface-pill);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 2px;
+    }
+
+    .seg-option {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8.5px;
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+    }
+
+    .seg-option.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================================================
+       FRISE CONTINUE : ZÉRO BORD ARRONDI INTERNE, ZÉRO ESPACE ENTRE COULEURS
+       ========================================================================= */
+    .frise-container {
+      margin-top: 4px;
+    }
+
+    .frise-track {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 0;
+      padding: 0;
+    }
+
+    .frise-track-mini {
+      height: 10px;
+    }
+
+    .frise-segment {
+      height: 100%;
+      border-radius: 0 !important;
+      margin: 0;
+      border: none;
+      padding: 0;
+      flex-shrink: 0;
+      min-width: 0;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .frise-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-top: 8px;
+    }
+
+    /* Légende compacte sous la frise */
+    .frise-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-amount {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Synthèse par catégorie */
+    .super-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      margin: 14px 0 8px;
+    }
+
+    .super-label:first-child {
+      margin-top: 2px;
+    }
+
+    .cat-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-inner);
+      background: var(--surface-subtle);
+      margin-bottom: 8px;
+    }
+
+    .cat-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cat-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cat-bubble {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .cat-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .cat-item-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .cat-total {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cat-target-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(15, 23, 42, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .cat-target-fill {
+      height: 100%;
+      border-radius: 0;
+      transition: width 0.25s ease;
+    }
+
+    /* Listes épurées */
+    .clean-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .clean-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .clean-row:first-child { padding-top: 2px; }
+    .clean-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .clean-row-main {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .row-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .row-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-detail {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .row-end {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .row-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .icon-trash-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      color: var(--text-tertiary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-trash-btn:hover {
+      background: var(--red-soft);
+      color: var(--red-dark);
+    }
+
+    /* Section dépliable charges fixes */
+    .collapse-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-tertiary);
+    }
+
+    .chevron.open {
+      transform: rotate(180deg);
+    }
+
+    /* =========================================================================
+       BARRE DE NAVIGATION EN BAS : 5 ICÔNES UNIQUEMENT, ZÉRO TEXTE
+       ========================================================================= */
+    .tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .tabbar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 10px;
+    }
+
+    .tab-icon-btn {
+      position: relative;
+      width: 52px;
+      height: 46px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94A3B8;
+      transition: color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+
+    .tab-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .tab-icon-btn.active {
+      color: var(--text);
+    }
+
+    .tab-icon-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    .tab-icon-center {
+      width: 52px;
+      height: 44px;
+      border-radius: 15px;
+      background: var(--surface-subtle);
+      color: #64748B;
+    }
+
+    .tab-icon-center.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.18);
+    }
+
+    .tab-icon-center.active::after {
+      display: none;
+    }
+
+    .tab-svg {
+      width: 23px;
+      height: 23px;
+      display: block;
+    }
+
+    /* Bouton flottant + (FAB) */
+    .fab-layer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+      z-index: 35;
+      pointer-events: none;
+    }
+
+    .fab-layer-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .fab-button {
+      pointer-events: auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-fab);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .fab-button:active {
+      transform: scale(0.92);
+    }
+
+    /* Modale / Bottom Sheet style iOS */
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-overlay.open {
+      display: flex;
+    }
+
+    @media (min-width: 560px) {
+      .sheet-overlay {
+        align-items: center;
+        padding: 18px;
+      }
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 26px 26px 0 0;
+      padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.14);
+      animation: slideSheet 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 560px) {
+      .sheet-panel {
+        border-radius: 24px;
+        padding: 18px 22px 22px;
+      }
+    }
+
+    @keyframes slideSheet {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .sheet-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Formulaires */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-input);
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .form-input:focus, .form-select:focus {
+      background: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .form-input-big {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      padding: 13px 15px;
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .exception-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-input);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .exception-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-input);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-submit:active { opacity: 0.88; }
+
+    .btn-soft {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-input);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .btn-delete {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-input);
+      background: var(--red-soft);
+      color: var(--red-dark);
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .swatches-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .color-dot-pick {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease;
+    }
+
+    .color-dot-pick.active {
+      border-color: var(--text);
+      transform: scale(1.14);
+    }
+
+    /* Toast discret */
+    .ios-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 90;
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .ios-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 18px 8px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .notice-banner {
+      padding: 10px 13px;
+      border-radius: 13px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    .notice-warn {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+    }
+
+    .notice-danger {
+      background: var(--red-soft);
+      color: var(--red-dark);
+    }
+
+    .sync-input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-inline-btn {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sync-inline-btn:hover {
+      background: #E2E6EC;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Notification douce -->
+  <div id="toast" class="ios-toast" role="status" aria-live="polite"></div>
+
+  <!-- Conteneur principal -->
+  <main id="appRoot" class="app-container"></main>
+
+  <!-- Bouton flottant + (FAB) -->
+  <div id="fabLayer" class="fab-layer" style="display:none;">
+    <div class="fab-layer-inner">
+      <button type="button" id="fabButton" class="fab-button" aria-label="Ajouter">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14" />
+          <path d="M5 12h14" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- BARRE DE NAVIGATION INFÉRIEURE : 5 ICÔNES SVG UNIQUEMENT, ZÉRO TEXTE -->
+  <nav class="tabbar" aria-label="Navigation principale">
+    <div class="tabbar-inner">
+      <!-- 1. Cadeaux -->
+      <button type="button" id="tab-gifts" class="tab-icon-btn" data-nav="gifts" aria-label="Cadeaux">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="8" width="18" height="4" rx="1" />
+          <path d="M12 8v13" />
+          <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+          <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+        </svg>
+      </button>
+
+      <!-- 2. Épargne : symbole Yen (¥) stylisé au trait -->
+      <button type="button" id="tab-savings" class="tab-icon-btn" data-nav="savings" aria-label="Épargne">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 4l6 8 6-8" />
+          <path d="M12 12v8" />
+          <path d="M7.5 14h9" />
+          <path d="M7.5 17.5h9" />
+        </svg>
+      </button>
+
+      <!-- 3. Mois en cours : Portefeuille (Wallet avec rabat/fermoir) -->
+      <button type="button" id="tab-current" class="tab-icon-btn tab-icon-center" data-nav="current" aria-label="Mois en cours">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5" />
+          <rect x="14" y="11" width="7" height="6" rx="1.5" />
+          <path d="M16.5 14h.01" />
+        </svg>
+      </button>
+
+      <!-- 4. Mois précédents : Calendrier -->
+      <button type="button" id="tab-history" class="tab-icon-btn" data-nav="history" aria-label="Mois précédents">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2.5" />
+          <path d="M16 2v4" />
+          <path d="M8 2v4" />
+          <path d="M3 10h18" />
+          <path d="M8 14h.01" />
+          <path d="M12 14h.01" />
+          <path d="M16 14h.01" />
+          <path d="M8 18h.01" />
+          <path d="M12 18h.01" />
+        </svg>
+      </button>
+
+      <!-- 5. Réglages : Roue crantée / Engrenage harmonieux à 8 dents -->
+      <button type="button" id="tab-settings" class="tab-icon-btn" data-nav="settings" aria-label="Réglages">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bottom Sheet / Modale réutilisable -->
+  <div id="sheetOverlay" class="sheet-overlay">
+    <div id="sheetPanel" class="sheet-panel" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Import fichier JSON caché -->
+  <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;" />
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTES, FORMATAGE YEN (¥) & GESTION DES DATES
+       ========================================================================= */
+    const STORAGE_KEY = 'mon_budget_yen_v1';
+    const CLOUD_CFG_KEY = 'mon_budget_yen_github_cfg_v1';
+    const GIST_FILENAME = 'mon-budget-yen-data.json';
+
+    const COLOR_PALETTE = [
+      '#4F46E5', '#10B981', '#0EA5E9', '#14B8A6',
+      '#F59E0B', '#EC4899', '#8B5CF6', '#F97316',
+      '#3B82F6', '#84CC16', '#EF4444', '#64748B'
+    ];
+
+    function currentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function offsetMonthKey(ym, delta) {
+      const parts = ym.split('-').map(Number);
+      const d = new Date(parts[0], (parts[1] - 1) + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function monthLabelFR(ym) {
+      const parts = ym.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, 1);
+      const s = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function shortDateFR(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    }
+
+    function formatYen(value, withPlus = false) {
+      const n = Math.round(Number(value) || 0);
+      const absStr = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      if (n < 0) return `-${absStr} ¥`;
+      if (withPlus && n > 0) return `+${absStr} ¥`;
+      return `${absStr} ¥`;
+    }
+
+    function formatPctFR(num) {
+      return Number(num || 0).toFixed(1).replace('.', ',');
+    }
+
+    function makeId(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function esc(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('visible');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('visible'), 2300);
+    }
+
+    /* =========================================================================
+       2. CATÉGORIES & DONNÉES DE DÉMONSTRATION EN YENS (¥)
+       ========================================================================= */
+    function defaultCategories() {
+      return [
+        // Sur-catégorie Essentiels
+        { id: 'cat_logement', name: 'Logement', icon: '🏠', color: '#4F46E5', superCat: 'Essentiels', budgetMax: null },
+        { id: 'cat_alim', name: 'Alimentation', icon: '🛒', color: '#10B981', superCat: 'Essentiels', budgetMax: 48000 },
+        { id: 'cat_transports', name: 'Transports', icon: '🚇', color: '#0EA5E9', superCat: 'Essentiels', budgetMax: 16000 },
+        { id: 'cat_sante', name: 'Santé', icon: '💊', color: '#14B8A6', superCat: 'Essentiels', budgetMax: null },
+        // Sur-catégorie Plaisirs (Loisirs 🍕 et Voyages 🚃)
+        { id: 'cat_loisirs', name: 'Loisirs', icon: '🍕', color: '#F59E0B', superCat: 'Plaisirs', budgetMax: 22000 },
+        { id: 'cat_sorties', name: 'Sorties', icon: '🍻', color: '#EC4899', superCat: 'Plaisirs', budgetMax: 25000 },
+        { id: 'cat_achats', name: 'Achats', icon: '🛍️', color: '#8B5CF6', superCat: 'Plaisirs', budgetMax: null },
+        { id: 'cat_voyages', name: 'Voyages', icon: '🚃', color: '#F97316', superCat: 'Plaisirs', budgetMax: null }
+      ];
+    }
+
+    function buildDemoState() {
+      const cur = currentMonthKey();       // ex. 2026-12
+      const m1 = offsetMonthKey(cur, -1);  // ex. 2026-11
+      const m2 = offsetMonthKey(cur, -2);  // ex. 2026-10
+
+      const baseFixed = [
+        { id: 'fix_loyer', label: 'Loyer', amount: 88000, categoryId: 'cat_logement' },
+        { id: 'fix_net', label: 'Forfait mobile & Internet', amount: 7500, categoryId: 'cat_logement' },
+        { id: 'fix_suica', label: 'Pass Suica / Transport', amount: 10000, categoryId: 'cat_transports' },
+        { id: 'fix_sante', label: 'Assurance santé', amount: 11500, categoryId: 'cat_sante' }
+      ];
+
+      const cloneFixed = () => JSON.parse(JSON.stringify(baseFixed));
+      const months = {};
+
+      months[m2] = {
+        income: 280000,
+        fixedExpenses: cloneFixed(),
+        variableExpenses: [
+          { id: makeId('v'), amount: 22400, categoryId: 'cat_alim', label: 'Supermarché & konbini', date: `${m2}-07` },
+          { id: makeId('v'), amount: 19600, categoryId: 'cat_alim', label: 'Courses quinzaine', date: `${m2}-20` },
+          { id: makeId('v'), amount: 11800, categoryId: 'cat_loisirs', label: 'Soirée pizza & cinéma', date: `${m2}-14` },
+          { id: makeId('v'), amount: 18500, categoryId: 'cat_sorties', label: 'Izakaya entre amis', date: `${m2}-18` },
+          { id: makeId('v'), amount: 34000, categoryId: 'cat_voyages', label: 'Weekend Nikko en train', date: `${m2}-25` }
+        ]
+      };
+
+      months[m1] = {
+        income: 280000,
+        fixedExpenses: cloneFixed(),
+        variableExpenses: [
+          { id: makeId('v'), amount: 21500, categoryId: 'cat_alim', label: 'Supermarché Life', date: `${m1}-06` },
+          { id: makeId('v'), amount: 18900, categoryId: 'cat_alim', label: 'Courses fraîches', date: `${m1}-19` },
+          { id: makeId('v'), amount: 9400, categoryId: 'cat_loisirs', label: 'Pizza & karaoke', date: `${m1}-12` },
+          { id: makeId('v'), amount: 15200, categoryId: 'cat_sorties', label: 'Ramen & bar Shibuya', date: `${m1}-21` },
+          { id: makeId('v'), amount: 14000, categoryId: 'cat_achats', label: 'Pull hiver Uniqlo', date: `${m1}-23` },
+          { id: makeId('v'), amount: 4200, categoryId: 'cat_transports', label: 'Recharge Suica', date: `${m1}-27` }
+        ]
+      };
+
+      months[cur] = {
+        income: 280000,
+        fixedExpenses: cloneFixed(),
+        variableExpenses: [
+          { id: makeId('v'), amount: 14600, categoryId: 'cat_alim', label: 'Courses supermarché', date: `${cur}-03` },
+          { id: makeId('v'), amount: 5400, categoryId: 'cat_loisirs', label: 'Soirée pizza', date: `${cur}-05` },
+          { id: makeId('v'), amount: 8200, categoryId: 'cat_sorties', label: 'Izakaya Shinjuku', date: `${cur}-07` },
+          { id: makeId('v'), amount: 16800, categoryId: 'cat_voyages', label: 'Excursion Kamakura', date: `${cur}-09` }
+        ]
+      };
+
+      return {
+        recurringIncome: 280000,
+        recurringFixedExpenses: cloneFixed(),
+        categories: defaultCategories(),
+        months,
+        savings: {
+          initialAmount: 450000,
+          pockets: [
+            { id: 'poc_cc', name: 'Compte courant', amount: 180000, color: '#0EA5E9', icon: '🏦' },
+            { id: 'poc_inv', name: 'Investissement NISA/ETF', amount: 250000, color: '#10B981', icon: '📈' },
+            { id: 'poc_vol', name: 'Billet d’avion retour en France', amount: 120000, color: '#F97316', icon: '✈️' }
+          ]
+        },
+        gifts: {
+          received: [
+            { id: makeId('gi'), amount: 30000, source: 'Anniversaire', date: `${m1}-16` },
+            { id: makeId('gi'), amount: 25000, source: 'Noël famille', date: `${cur}-06` }
+          ],
+          spent: [
+            { id: makeId('go'), amount: 16500, label: 'Écouteurs Sony', date: `${cur}-08` }
+          ]
+        },
+        updatedAt: Date.now()
+      };
+    }
+
+    function buildBlankState() {
+      const cur = currentMonthKey();
+      return {
+        recurringIncome: 0,
+        recurringFixedExpenses: [],
+        categories: defaultCategories().map(c => ({ ...c, budgetMax: null })),
+        months: {
+          [cur]: {
+            income: 0,
+            fixedExpenses: [],
+            variableExpenses: []
+          }
+        },
+        savings: {
+          initialAmount: 0,
+          pockets: []
+        },
+        gifts: {
+          received: [],
+          spent: []
+        },
+        updatedAt: Date.now()
+      };
+    }
+
+    let state = null;
+    const ui = {
+      tab: 'current',           // 'gifts' | 'savings' | 'current' | 'history' | 'settings'
+      historyMonthDetail: null, // 'YYYY-MM'
+      showFixedInMonth: false
+    };
+
+    /* =========================================================================
+       SYNCHRONISATION CLOUD GITHUB GIST (AUTO PULL + DEBOUNCED PUSH)
+       ========================================================================= */
+    const cloud = {
+      token: '',
+      gistId: '',
+      status: 'disconnected', // 'disconnected' | 'syncing' | 'synced' | 'error'
+      lastSyncText: '',
+      errorMsg: '',
+      pushTimer: null
+    };
+
+    function loadCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          cloud.token = (cfg.token || '').trim();
+          cloud.gistId = (cfg.gistId || '').trim();
+          cloud.lastSyncText = cfg.lastSyncText || '';
+          cloud.status = cloud.token ? 'synced' : 'disconnected';
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function saveCloudConfig() {
+      try {
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({
+          token: cloud.token,
+          gistId: cloud.gistId,
+          lastSyncText: cloud.lastSyncText
+        }));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function nowHourFR() {
+      return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function refreshCloudBadgeOnly() {
+      if (ui.tab === 'settings') {
+        const badge = document.getElementById('cloudStatusBadge');
+        if (badge && document.activeElement?.id !== 'ghTokenInput' && document.activeElement?.id !== 'ghGistInput') {
+          renderApp();
+        }
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!cloud.token) return;
+      clearTimeout(cloud.pushTimer);
+      cloud.pushTimer = setTimeout(() => {
+        pushToGist(true);
+      }, 1200);
+    }
+
+    async function ghFetch(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${cloud.token}`,
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        let detail = `Erreur HTTP ${res.status}`;
+        try {
+          const j = await res.json();
+          if (j && j.message) detail = j.message;
+        } catch (e) { /* ignore */ }
+        throw new Error(detail);
+      }
+      return res.json();
+    }
+
+    async function findExistingBudgetGist() {
+      const list = await ghFetch('https://api.github.com/gists?per_page=100');
+      if (!Array.isArray(list)) return null;
+      const found = list.find(g => g && g.files && g.files[GIST_FILENAME]);
+      return found ? found.id : null;
+    }
+
+    async function pushToGist(silent = false) {
+      if (!cloud.token) return;
+      cloud.status = 'syncing';
+      cloud.errorMsg = '';
+      refreshCloudBadgeOnly();
+
+      try {
+        if (!cloud.gistId) {
+          const detectedId = await findExistingBudgetGist();
+          if (detectedId) cloud.gistId = detectedId;
+        }
+
+        const payloadContent = JSON.stringify(state, null, 2);
+
+        if (cloud.gistId) {
+          await ghFetch(`https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              description: 'Mon Budget (¥) — Sauvegarde synchronisée',
+              files: {
+                [GIST_FILENAME]: { content: payloadContent }
+              }
+            })
+          });
+        } else {
+          const created = await ghFetch('https://api.github.com/gists', {
+            method: 'POST',
+            body: JSON.stringify({
+              description: 'Mon Budget (¥) — Sauvegarde synchronisée',
+              public: false,
+              files: {
+                [GIST_FILENAME]: { content: payloadContent }
+              }
+            })
+          });
+          cloud.gistId = created.id;
+        }
+
+        cloud.status = 'synced';
+        cloud.lastSyncText = nowHourFR();
+        saveCloudConfig();
+        refreshCloudBadgeOnly();
+        if (!silent) showToast('Synchronisé sur GitHub Cloud');
+      } catch (err) {
+        cloud.status = 'error';
+        cloud.errorMsg = err.message || 'Échec de synchronisation';
+        refreshCloudBadgeOnly();
+        if (!silent) showToast('Erreur GitHub : vérifiez le token');
+      }
+    }
+
+    async function syncWithGist({ silent = false, forceConnect = false } = {}) {
+      if (!cloud.token) return;
+      cloud.status = 'syncing';
+      cloud.errorMsg = '';
+      refreshCloudBadgeOnly();
+
+      try {
+        if (!cloud.gistId) {
+          const detectedId = await findExistingBudgetGist();
+          if (detectedId) {
+            cloud.gistId = detectedId;
+            saveCloudConfig();
+          }
+        }
+
+        if (!cloud.gistId) {
+          // Aucun Gist existant -> on crée le Gist secret avec l'état local actuel
+          await pushToGist(true);
+          if (!silent) showToast('Gist privé créé et synchronisé');
+          return;
+        }
+
+        const gist = await ghFetch(`https://api.github.com/gists/${encodeURIComponent(cloud.gistId)}`);
+        const fileObj = gist?.files?.[GIST_FILENAME];
+
+        if (fileObj && fileObj.content) {
+          const remoteData = JSON.parse(fileObj.content);
+          if (remoteData && remoteData.months && Array.isArray(remoteData.categories)) {
+            const remoteTs = Number(remoteData.updatedAt) || 0;
+            const localTs = Number(state?.updatedAt) || 0;
+
+            if (forceConnect || remoteTs >= localTs) {
+              state = remoteData;
+              ensureCurrentCalendarMonth(false);
+              saveState(true); // sauvegarde locale sans relancer un push
+            } else {
+              // La version locale est plus récente -> on pousse vers GitHub
+              await pushToGist(true);
+            }
+          }
+        } else {
+          await pushToGist(true);
+        }
+
+        cloud.status = 'synced';
+        cloud.lastSyncText = nowHourFR();
+        saveCloudConfig();
+        renderApp();
+        if (!silent) showToast('Synchronisation réussie');
+      } catch (err) {
+        cloud.status = 'error';
+        cloud.errorMsg = err.message || 'Impossible de joindre GitHub';
+        refreshCloudBadgeOnly();
+        if (!silent) showToast('Erreur GitHub : vérifiez votre clé');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.months && Array.isArray(parsed.categories)) {
+            state = parsed;
+          }
+        }
+      } catch (e) {
+        state = null;
+      }
+      if (!state) {
+        state = buildDemoState();
+        saveState(true);
+      }
+      ensureCurrentCalendarMonth(false);
+    }
+
+    function saveState(skipCloudPush = false) {
+      if (!skipCloudPush && state) {
+        state.updatedAt = Date.now();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ignore quota errors
+      }
+      if (!skipCloudPush) {
+        scheduleCloudPush();
+      }
+    }
+
+    function ensureCurrentCalendarMonth(allowCloudPush = true) {
+      const cur = currentMonthKey();
+      if (!state.months) state.months = {};
+
+      const existingKeys = Object.keys(state.months).sort();
+      let changed = false;
+
+      if (existingKeys.length > 0) {
+        let cursor = existingKeys[existingKeys.length - 1];
+        let guard = 0;
+        while (cursor < cur && guard < 120) {
+          cursor = offsetMonthKey(cursor, 1);
+          if (!state.months[cursor]) {
+            state.months[cursor] = {
+              income: Math.round(Number(state.recurringIncome) || 0),
+              fixedExpenses: JSON.parse(JSON.stringify(state.recurringFixedExpenses || [])),
+              variableExpenses: []
+            };
+            changed = true;
+          }
+          guard++;
+        }
+      }
+
+      if (!state.months[cur]) {
+        state.months[cur] = {
+          income: Math.round(Number(state.recurringIncome) || 0),
+          fixedExpenses: JSON.parse(JSON.stringify(state.recurringFixedExpenses || [])),
+          variableExpenses: []
+        };
+        changed = true;
+      }
+
+      if (changed) {
+        saveState(!allowCloudPush);
+      }
+    }
+
+    function saveGhSyncConfig() {
+      try {
+        localStorage.setItem(GH_SYNC_STORAGE_KEY, JSON.stringify(ghSync));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function formatSyncHour(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getCleanPayloadForCloud() {
+      const copy = JSON.parse(JSON.stringify(state));
+      // Sécurité absolue : s'assurer qu'aucun secret ne puisse jamais glisser dans l'objet
+      delete copy.token;
+      delete copy.ghSync;
+      return copy;
+    }
+
+    function refreshSettingsIfVisible() {
+      if (ui.tab === 'settings') {
+        const activeId = document.activeElement?.id;
+        // Évite d'écraser le focus si l'utilisateur est en train de taper dans un champ GitHub
+        if (activeId === 'fGhTokenInput' || activeId === 'fGhGistInput') return;
+        renderApp();
+      }
+    }
+
+    function scheduleAutoPush() {
+      if (!ghSync.token || !ghSync.gistId) return;
+      ghSync.pendingPush = true;
+      saveGhSyncConfig();
+
+      if (!navigator.onLine) {
+        ghRuntime.status = 'idle';
+        refreshSettingsIfVisible();
+        return;
+      }
+
+      clearTimeout(ghRuntime.pushTimer);
+      ghRuntime.pushTimer = setTimeout(() => {
+        pushToGist(true);
+      }, 1000);
+    }
+
+    async function ghApiFetch(url, options = {}) {
+      const token = ghSync.token.trim();
+      const headers = Object.assign({
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28'
+      }, options.headers || {});
+
+      const res = await fetch(url, Object.assign({}, options, {
+        headers,
+        cache: 'no-store'
+      }));
+
+      if (!res.ok) {
+        let detail = `Erreur GitHub (${res.status})`;
+        if (res.status === 401) detail = 'Token GitHub invalide ou expiré';
+        else if (res.status === 403) detail = 'Accès refusé (vérifiez la permission "gist" du token)';
+        else if (res.status === 404) detail = 'Gist introuvable (vérifiez l’ID du Gist)';
+        throw new Error(detail);
+      }
+      return res.json();
+    }
+
+    async function pushToGist(silent = true) {
+      if (!ghSync.token || !ghSync.gistId) return false;
+      if (!navigator.onLine) {
+        ghSync.pendingPush = true;
+        saveGhSyncConfig();
+        refreshSettingsIfVisible();
+        if (!silent) showToast('Hors-ligne : synchronisation en attente');
+        return false;
+      }
+
+      ghRuntime.status = 'syncing';
+      ghRuntime.errorMsg = '';
+      refreshSettingsIfVisible();
+
+      try {
+        if (!state.updatedAt) state.updatedAt = Date.now();
+        const payload = JSON.stringify(getCleanPayloadForCloud(), null, 2);
+        await ghApiFetch(`https://api.github.com/gists/${encodeURIComponent(ghSync.gistId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            description: 'Mon Budget (Yen) - Sauvegarde',
+            files: {
+              [GIST_FILENAME]: { content: payload }
+            }
+          })
+        });
+
+        ghSync.pendingPush = false;
+        ghSync.lastSyncAt = Date.now();
+        saveGhSyncConfig();
+        ghRuntime.status = 'idle';
+        ghRuntime.errorMsg = '';
+        refreshSettingsIfVisible();
+        if (!silent) showToast('Données envoyées vers le Cloud');
+        return true;
+      } catch (err) {
+        ghSync.pendingPush = true;
+        saveGhSyncConfig();
+        ghRuntime.status = 'error';
+        ghRuntime.errorMsg = err.message || 'Échec de l’envoi vers GitHub';
+        refreshSettingsIfVisible();
+        if (!silent) showToast(ghRuntime.errorMsg);
+        return false;
+      }
+    }
+
+    async function fetchRemoteGistData(gistId) {
+      const sep = gistId.includes('?') ? '&' : '?';
+      const gist = await ghApiFetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}${sep}_t=${Date.now()}`);
+      const fileObj = gist.files && gist.files[GIST_FILENAME];
+      if (!fileObj) {
+        throw new Error(`Fichier ${GIST_FILENAME} absent de ce Gist`);
+      }
+
+      let rawContent = fileObj.content;
+      if (fileObj.truncated && fileObj.raw_url) {
+        const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+        rawContent = await rawRes.text();
+      }
+
+      const parsed = JSON.parse(rawContent);
+      if (!parsed || typeof parsed !== 'object' || !parsed.months || !Array.isArray(parsed.categories)) {
+        throw new Error('Données Cloud invalides');
+      }
+      return parsed;
+    }
+
+    function applyRemoteState(remoteData) {
+      state = remoteData;
+      if (typeof state.updatedAt !== 'number') state.updatedAt = Date.now();
+      if (typeof state.isSampleData !== 'boolean') state.isSampleData = false;
+      ensureCurrentCalendarMonth(true);
+      writeStateToLocalOnly();
+      renderApp();
+    }
+
+    async function pullFromGist(force = false, silent = true) {
+      if (!ghSync.token || !ghSync.gistId) return false;
+      if (!navigator.onLine) {
+        if (!silent) showToast('Hors-ligne : impossible de joindre GitHub');
+        return false;
+      }
+
+      ghRuntime.status = 'syncing';
+      ghRuntime.errorMsg = '';
+      refreshSettingsIfVisible();
+
+      try {
+        const remoteData = await fetchRemoteGistData(ghSync.gistId);
+        const remoteTs = Number(remoteData.updatedAt || 0);
+        const localTs = Number(state.updatedAt || 0);
+
+        if (force || state.isSampleData === true || remoteTs > localTs) {
+          applyRemoteState(remoteData);
+          ghSync.pendingPush = false;
+          ghSync.lastSyncAt = Date.now();
+          saveGhSyncConfig();
+          ghRuntime.status = 'idle';
+          refreshSettingsIfVisible();
+          if (!silent) showToast('Données récupérées du Cloud');
+          return true;
+        }
+
+        ghSync.lastSyncAt = Date.now();
+        saveGhSyncConfig();
+        ghRuntime.status = 'idle';
+        refreshSettingsIfVisible();
+        if (!silent) showToast('Cet appareil est déjà à jour');
+        return true;
+      } catch (err) {
+        ghRuntime.status = 'error';
+        ghRuntime.errorMsg = err.message || 'Erreur de récupération GitHub';
+        refreshSettingsIfVisible();
+        if (!silent) showToast(ghRuntime.errorMsg);
+        return false;
+      }
+    }
+
+    async function autoSyncOnActive(silent = true) {
+      if (!ghSync.token || !ghSync.gistId || !navigator.onLine) return;
+      if (ghRuntime.status === 'syncing') return;
+
+      if (ghSync.pendingPush) {
+        await pushToGist(silent);
+      } else {
+        const prevTs = Number(state.updatedAt || 0);
+        await pullFromGist(false, true);
+        const newTs = Number(state.updatedAt || 0);
+        if (!silent) {
+          showToast(newTs !== prevTs ? 'Synchronisé depuis le Cloud' : 'Synchronisation à jour');
+        }
+      }
+    }
+
+    function openInitialConflictModal(remoteData) {
+      const remoteDate = remoteData.updatedAt
+        ? new Date(remoteData.updatedAt).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+        : 'inconnue';
+
+      openSheet('Sauvegarde Cloud détectée', `
+        <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.5;margin:0 0 16px;">
+          Une sauvegarde existante a été trouvée sur votre GitHub Gist (dernière mise à jour : <strong>${esc(remoteDate)}</strong>), et cet appareil contient aussi des modifications locales. Que souhaitez-vous faire ?
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" id="btnChooseCloudData" class="btn-submit">
+            Charger les données du Cloud
+          </button>
+          <button type="button" id="btnChooseLocalData" class="btn-soft">
+            Remplacer le Cloud par cet appareil
+          </button>
+        </div>
+      `, (panel) => {
+        panel.querySelector('#btnChooseCloudData').addEventListener('click', () => {
+          applyRemoteState(remoteData);
+          ghSync.pendingPush = false;
+          ghSync.lastSyncAt = Date.now();
+          saveGhSyncConfig();
+          ghRuntime.status = 'idle';
+          closeSheet();
+          renderApp();
+          showToast('Données du Cloud chargées');
+        });
+
+        panel.querySelector('#btnChooseLocalData').addEventListener('click', async () => {
+          closeSheet();
+          if (!state.updatedAt) state.updatedAt = Date.now();
+          state.isSampleData = false;
+          writeStateToLocalOnly();
+          await pushToGist(false);
+        });
+      });
+    }
+
+    async function connectAndSyncGitHub(inputToken, inputGistId) {
+      const cleanToken = String(inputToken || '').trim();
+      const cleanGist = String(inputGistId || '').trim();
+
+      if (!cleanToken) {
+        showToast('Veuillez saisir votre token GitHub');
+        return;
+      }
+
+      ghSync.token = cleanToken;
+      if (cleanGist) ghSync.gistId = cleanGist;
+      ghRuntime.status = 'syncing';
+      ghRuntime.errorMsg = '';
+      saveGhSyncConfig();
+      renderApp();
+
+      try {
+        let targetGistId = cleanGist;
+
+        // Si aucun ID fourni : chercher automatiquement un Gist contenant mon-budget-yen-data.json
+        if (!targetGistId) {
+          const gists = await ghApiFetch('https://api.github.com/gists?per_page=100');
+          if (Array.isArray(gists)) {
+            const found = gists.find(g => g && g.files && g.files[GIST_FILENAME]);
+            if (found) targetGistId = found.id;
+          }
+        }
+
+        if (targetGistId) {
+          ghSync.gistId = targetGistId;
+          saveGhSyncConfig();
+          const remoteData = await fetchRemoteGistData(targetGistId);
+
+          if (state.isSampleData === true) {
+            applyRemoteState(remoteData);
+            ghSync.pendingPush = false;
+            ghSync.lastSyncAt = Date.now();
+            saveGhSyncConfig();
+            ghRuntime.status = 'idle';
+            renderApp();
+            showToast('Connecté : budget récupéré depuis GitHub');
+          } else {
+            ghRuntime.status = 'idle';
+            renderApp();
+            openInitialConflictModal(remoteData);
+          }
+        } else {
+          // Aucun Gist existant : créer un Gist privé automatiquement
+          if (!state.updatedAt) state.updatedAt = Date.now();
+          writeStateToLocalOnly();
+
+          const payload = JSON.stringify(getCleanPayloadForCloud(), null, 2);
+          const created = await ghApiFetch('https://api.github.com/gists', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              description: 'Mon Budget (Yen) - Sauvegarde',
+              public: false,
+              files: {
+                [GIST_FILENAME]: { content: payload }
+              }
+            })
+          });
+
+          ghSync.gistId = created.id;
+          ghSync.pendingPush = false;
+          ghSync.lastSyncAt = Date.now();
+          saveGhSyncConfig();
+          ghRuntime.status = 'idle';
+          renderApp();
+          showToast('Gist privé créé et synchronisé');
+        }
+      } catch (err) {
+        ghRuntime.status = 'error';
+        ghRuntime.errorMsg = err.message || 'Impossible de se connecter à GitHub';
+        renderApp();
+        showToast(ghRuntime.errorMsg);
+      }
+    }
+
+    function disconnectGitHubSync() {
+      clearTimeout(ghRuntime.pushTimer);
+      ghSync = {
+        token: '',
+        gistId: '',
+        lastSyncAt: null,
+        pendingPush: false
+      };
+      ghRuntime.status = 'idle';
+      ghRuntime.errorMsg = '';
+      saveGhSyncConfig();
+      renderApp();
+      showToast('Synchronisation GitHub déconnectée');
+    }
+
+    function copyGistIdToClipboard() {
+      if (!ghSync.gistId) return;
+      const ta = document.createElement('textarea');
+      ta.value = ghSync.gistId;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('ID du Gist copié');
+      } catch (e) {
+        showToast('Copie impossible');
+      }
+      ta.remove();
+    }
+
+    function writeStateToLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ignore quota errors
+      }
+    }
+
+    function loadState() {
+      loadGhSyncConfig();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.months && Array.isArray(parsed.categories)) {
+            state = parsed;
+            if (typeof state.updatedAt !== 'number') state.updatedAt = 0;
+            if (typeof state.isSampleData !== 'boolean') state.isSampleData = false;
+          }
+        }
+      } catch (e) {
+        state = null;
+      }
+      if (!state) {
+        state = buildDemoState();
+        writeStateToLocalOnly();
+      }
+      ensureCurrentCalendarMonth(true);
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      state.isSampleData = false;
+      writeStateToLocalOnly();
+      scheduleAutoPush();
+    }
+
+    function ensureCurrentCalendarMonth(silentLocal = false) {
+      const cur = currentMonthKey();
+      if (!state.months) state.months = {};
+      if (!state.months[cur]) {
+        state.months[cur] = {
+          income: Math.round(Number(state.recurringIncome) || 0),
+          fixedExpenses: JSON.parse(JSON.stringify(state.recurringFixedExpenses || [])),
+          variableExpenses: []
+        };
+        if (silentLocal) {
+          writeStateToLocalOnly();
+        } else {
+          saveState();
+        }
+      }
+    }
+
+    function findCategory(catId) {
+      return state.categories.find(c => c.id === catId) || {
+        id: 'cat_other',
+        name: 'Autre',
+        icon: '📌',
+        color: '#94A3B8',
+        superCat: 'Essentiels',
+        budgetMax: null
+      };
+    }
+
+    /* =========================================================================
+       3. CALCULS (MOIS, FRISE CONTINUE, ÉPARGNE NON DÉDUCTIVE, CADEAUX ISOLÉS)
+       ========================================================================= */
+    function getMonthSummary(ym) {
+      const m = state.months[ym] || { income: 0, fixedExpenses: [], variableExpenses: [] };
+      const income = Math.round(Number(m.income) || 0);
+      const fixedList = m.fixedExpenses || [];
+      const varList = m.variableExpenses || [];
+
+      const byCat = {};
+      state.categories.forEach(c => {
+        byCat[c.id] = { fixed: 0, variable: 0, total: 0 };
+      });
+
+      let totalFixed = 0;
+      fixedList.forEach(f => {
+        const a = Math.round(Number(f.amount) || 0);
+        totalFixed += a;
+        if (!byCat[f.categoryId]) byCat[f.categoryId] = { fixed: 0, variable: 0, total: 0 };
+        byCat[f.categoryId].fixed += a;
+        byCat[f.categoryId].total += a;
+      });
+
+      let totalVar = 0;
+      varList.forEach(v => {
+        const a = Math.round(Number(v.amount) || 0);
+        totalVar += a;
+        if (!byCat[v.categoryId]) byCat[v.categoryId] = { fixed: 0, variable: 0, total: 0 };
+        byCat[v.categoryId].variable += a;
+        byCat[v.categoryId].total += a;
+      });
+
+      const bySuper = { Essentiels: 0, Plaisirs: 0 };
+      Object.keys(byCat).forEach(cid => {
+        const cat = findCategory(cid);
+        const grp = cat.superCat === 'Plaisirs' ? 'Plaisirs' : 'Essentiels';
+        bySuper[grp] += byCat[cid].total;
+      });
+
+      const totalSpent = totalFixed + totalVar;
+      const remaining = income - totalSpent;
+
+      return {
+        income,
+        totalFixed,
+        totalVar,
+        totalSpent,
+        remaining,
+        byCat,
+        bySuper,
+        fixedList,
+        varList
+      };
+    }
+
+    function getSavingsSummary() {
+      const cur = currentMonthKey();
+      const initial = Math.round(Number(state.savings?.initialAmount) || 0);
+      const allKeys = Object.keys(state.months || {}).sort();
+
+      let pastMonthsSum = 0;
+      const pastBreakdown = [];
+
+      allKeys.forEach(k => {
+        if (k < cur) {
+          const s = getMonthSummary(k);
+          pastMonthsSum += s.remaining;
+          pastBreakdown.push({
+            key: k,
+            label: monthLabelFR(k),
+            income: s.income,
+            spent: s.totalSpent,
+            balance: s.remaining
+          });
+        }
+      });
+
+      const totalSavings = initial + pastMonthsSum;
+      const pockets = state.savings?.pockets || [];
+      const pocketsSum = pockets.reduce((acc, p) => acc + Math.round(Number(p.amount) || 0), 0);
+      const diff = totalSavings - pocketsSum;
+
+      return {
+        initial,
+        pastMonthsSum,
+        totalSavings,
+        pockets,
+        pocketsSum,
+        diff,
+        pastBreakdown
+      };
+    }
+
+    function getGiftsSummary() {
+      const received = state.gifts?.received || [];
+      const spent = state.gifts?.spent || [];
+      const totalIn = received.reduce((s, x) => s + Math.round(Number(x.amount) || 0), 0);
+      const totalOut = spent.reduce((s, x) => s + Math.round(Number(x.amount) || 0), 0);
+      return {
+        received,
+        spent,
+        totalIn,
+        totalOut,
+        available: totalIn - totalOut
+      };
+    }
+
+    /* Génère le HTML de la frise continue : bords droits entre les couleurs, zéro espace */
+    function buildContinuousFriseHTML(segments, referenceTotal, isMini = false) {
+      const sumSegments = segments.reduce((acc, seg) => acc + seg.amount, 0);
+      const denom = referenceTotal > 0 ? Math.max(referenceTotal, sumSegments) : (sumSegments || 1);
+
+      const segsHtml = segments
+        .filter(seg => seg.amount > 0)
+        .map(seg => {
+          const widthPct = (seg.amount / denom) * 100;
+          return `<div class="frise-segment" style="width:${widthPct.toFixed(4)}%;background:${seg.color};" title="${esc(seg.name)} : ${formatYen(seg.amount)}"></div>`;
+        })
+        .join('');
+
+      return `<div class="frise-track ${isMini ? 'frise-track-mini' : ''}">${segsHtml}</div>`;
+    }
+
+    /* =========================================================================
+       4. NAVIGATION & RENDU GLOBAL
+       ========================================================================= */
+    function goTab(tabName) {
+      ui.tab = tabName;
+      if (tabName !== 'history') {
+        ui.historyMonthDetail = null;
+      }
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function syncTabbarAndFab() {
+      ['gifts', 'savings', 'current', 'history', 'settings'].forEach(id => {
+        const btn = document.getElementById(`tab-${id}`);
+        if (btn) btn.classList.toggle('active', ui.tab === id);
+      });
+
+      const fabLayer = document.getElementById('fabLayer');
+      const fabBtn = document.getElementById('fabButton');
+
+      if (ui.tab === 'current') {
+        fabLayer.style.display = 'block';
+        fabBtn.onclick = () => openVarExpenseSheet(currentMonthKey(), null);
+      } else if (ui.tab === 'history' && ui.historyMonthDetail) {
+        fabLayer.style.display = 'block';
+        fabBtn.onclick = () => openVarExpenseSheet(ui.historyMonthDetail, null);
+      } else if (ui.tab === 'gifts') {
+        fabLayer.style.display = 'block';
+        fabBtn.onclick = () => openGiftChooserSheet();
+      } else {
+        fabLayer.style.display = 'none';
+      }
+    }
+
+    function renderApp() {
+      ensureCurrentCalendarMonth();
+      syncTabbarAndFab();
+
+      const root = document.getElementById('appRoot');
+      if (ui.tab === 'current') {
+        root.innerHTML = renderMonthScreen(currentMonthKey(), false);
+      } else if (ui.tab === 'history') {
+        root.innerHTML = ui.historyMonthDetail
+          ? renderMonthScreen(ui.historyMonthDetail, true)
+          : renderHistoryScreen();
+      } else if (ui.tab === 'savings') {
+        root.innerHTML = renderSavingsScreen();
+      } else if (ui.tab === 'gifts') {
+        root.innerHTML = renderGiftsScreen();
+      } else if (ui.tab === 'settings') {
+        root.innerHTML = renderSettingsScreen();
+      }
+    }
+
+    /* =========================================================================
+       5. ONGLET 3 : MOIS EN COURS (& DÉTAIL D'UN MOIS PRÉCÉDENT)
+       ========================================================================= */
+    function renderMonthScreen(ym, isArchivedView) {
+      const s = getMonthSummary(ym);
+      const isNegative = s.remaining < 0;
+      const usedPct = s.income > 0 ? Math.round((s.totalSpent / s.income) * 100) : 0;
+      const sortedVars = [...s.varList].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const friseSegments = [];
+      state.categories.forEach(c => {
+        const tot = s.byCat[c.id]?.total || 0;
+        if (tot > 0) friseSegments.push({ name: c.name, color: c.color, amount: tot });
+      });
+
+      const overBudget = s.income > 0 && s.totalSpent > s.income;
+
+      return `
+        ${isArchivedView ? `
+          <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
+            <button type="button" class="btn-pill" data-action="close-history-month">
+              ← Retour aux mois
+            </button>
+            <span class="status-chip chip-neutral">Mois archivé</span>
+          </div>
+        ` : ''}
+
+        <header class="top-bar">
+          <div>
+            <p class="screen-eyebrow">${isArchivedView ? 'Archive mensuelle' : 'Mois en cours'}</p>
+            <h1 class="screen-title">${esc(monthLabelFR(ym))}</h1>
+          </div>
+          <button type="button" class="btn-pill tabular" data-action="open-income" data-ym="${ym}">
+            Revenu · ${formatYen(s.income)}
+          </button>
+        </header>
+
+        <!-- 1. HERO CARD : RESTE DISPONIBLE -->
+        <section class="card card-hero">
+          <div class="hero-label-row">
+            <span class="hero-label">Reste disponible</span>
+            <span class="status-chip ${isNegative ? 'chip-red' : 'chip-green'}">
+              ${isNegative ? 'Dépassement' : `${Math.max(0, 100 - usedPct)} % libre`}
+            </span>
+          </div>
+
+          <div class="hero-value tabular ${isNegative ? 'negative' : ''}">
+            ${formatYen(s.remaining)}
+          </div>
+
+          <div class="hero-metrics">
+            <button type="button" class="metric-pill" data-action="open-income" data-ym="${ym}">
+              <div class="metric-label">Revenu ✎</div>
+              <div class="metric-val tabular">${formatYen(s.income)}</div>
+            </button>
+            <button type="button" class="metric-pill" data-action="toggle-fixed">
+              <div class="metric-label">Charges fixes (${s.fixedList.length})</div>
+              <div class="metric-val tabular">${formatYen(s.totalFixed)}</div>
+            </button>
+            <button type="button" class="metric-pill" data-action="open-var" data-ym="${ym}">
+              <div class="metric-label">Variables +</div>
+              <div class="metric-val tabular">${formatYen(s.totalVar)}</div>
+            </button>
+          </div>
+
+          ${ui.showFixedInMonth ? `
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:12.5px;font-weight:700;color:var(--text);">Charges fixes du mois</span>
+                <button type="button" class="btn-pill btn-pill-subtle" data-action="open-fixed" data-ym="${ym}">
+                  + Charge fixe
+                </button>
+              </div>
+              ${s.fixedList.length === 0 ? `
+                <div class="empty-msg">Aucune charge fixe sur ce mois.</div>
+              ` : `
+                <div class="clean-list">
+                  ${s.fixedList.map(f => {
+                    const cat = findCategory(f.categoryId);
+                    return `
+                      <div class="clean-row">
+                        <button type="button" class="clean-row-main" data-action="open-fixed" data-ym="${ym}" data-id="${f.id}">
+                          <span class="row-avatar" style="background:${cat.color}16;">${esc(cat.icon)}</span>
+                          <div style="min-width:0;">
+                            <div class="row-name">${esc(f.label)}</div>
+                            <div class="row-detail">${esc(cat.name)} · Fixe</div>
+                          </div>
+                        </button>
+                        <span class="row-price tabular">${formatYen(f.amount)}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- 2. FRISE CONTINUE DU MOIS (PAR CATÉGORIE UNIQUEMENT, FIXES + VARIABLES SUR 100 % DU REVENU) -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Frise du budget</h2>
+              <p class="card-subtitle tabular">
+                ${s.income > 0 ? `${formatYen(s.totalSpent)} sur ${formatYen(s.income)} (${usedPct} %)` : 'Définissez votre revenu mensuel'}
+              </p>
+            </div>
+          </div>
+
+          <div class="frise-container">
+            ${buildContinuousFriseHTML(friseSegments, s.income, false)}
+            <div class="frise-caption tabular">
+              <span>0 ¥</span>
+              <span>${overBudget ? `Dépensé : ${formatYen(s.totalSpent)}` : `Budget : ${formatYen(s.income)}`}</span>
+            </div>
+            ${overBudget ? `
+              <div class="notice-banner notice-danger tabular">
+                Dépassement de <strong>${formatYen(s.totalSpent - s.income)}</strong> par rapport au revenu du mois.
+              </div>
+            ` : ''}
+          </div>
+
+          ${friseSegments.length > 0 ? `
+            <div class="frise-legend">
+              ${friseSegments.map(seg => `
+                <span class="legend-item tabular">
+                  <span class="legend-dot" style="background:${seg.color};"></span>
+                  <span>${esc(seg.name)}</span>
+                  <span class="legend-amount">${formatYen(seg.amount)}</span>
+                </span>
+              `).join('')}
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- 3. SYNTHÈSE PAR CATÉGORIES (PLAFOND AFFICHÉ UNIQUEMENT SI DÉFINI) -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Catégories</h2>
+              <p class="card-subtitle">Charges fixes et dépenses variables cumulées</p>
+            </div>
+          </div>
+          ${renderCategoriesSummaryRows(s)}
+        </section>
+
+        <!-- 4. DÉPENSES VARIABLES DU MOIS -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dépenses du mois</h2>
+              <p class="card-subtitle tabular">${sortedVars.length} dépense${sortedVars.length > 1 ? 's' : ''} · ${formatYen(s.totalVar)}</p>
+            </div>
+            <button type="button" class="btn-pill btn-pill-dark" data-action="open-var" data-ym="${ym}">
+              + Ajouter
+            </button>
+          </div>
+
+          ${sortedVars.length === 0 ? `
+            <div class="empty-msg">Aucune dépense variable saisie pour ce mois.</div>
+          ` : `
+            <div class="clean-list">
+              ${sortedVars.map(v => {
+                const cat = findCategory(v.categoryId);
+                return `
+                  <div class="clean-row">
+                    <button type="button" class="clean-row-main" data-action="open-var" data-ym="${ym}" data-id="${v.id}">
+                      <span class="row-avatar" style="background:${cat.color}16;">${esc(cat.icon)}</span>
+                      <div style="min-width:0;">
+                        <div class="row-name">${esc(v.label && v.label.trim() ? v.label : cat.name)}</div>
+                        <div class="row-detail">${esc(cat.name)} · ${esc(shortDateFR(v.date))}</div>
+                      </div>
+                    </button>
+                    <div class="row-end">
+                      <span class="row-price tabular">${formatYen(v.amount)}</span>
+                      <button type="button" class="icon-trash-btn" data-action="delete-var" data-ym="${ym}" data-id="${v.id}" aria-label="Supprimer">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderCategoriesSummaryRows(s) {
+      const essentials = state.categories.filter(c => c.superCat !== 'Plaisirs');
+      const pleasures = state.categories.filter(c => c.superCat === 'Plaisirs');
+
+      const renderGroup = (label, cats) => {
+        if (!cats.length) return '';
+        return `
+          <div class="super-label">${label} · ${formatYen(s.bySuper[label] || 0)}</div>
+          ${cats.map(c => {
+            const stat = s.byCat[c.id] || { fixed: 0, variable: 0, total: 0 };
+            const pctOfIncome = s.income > 0 ? Math.round((stat.total / s.income) * 100) : 0;
+            const hasMax = Number(c.budgetMax) > 0;
+            const maxVal = hasMax ? Math.round(Number(c.budgetMax)) : 0;
+            const isOverMax = hasMax && stat.total > maxVal;
+            const gaugePct = hasMax ? Math.min(100, (stat.total / maxVal) * 100) : 0;
+
+            return `
+              <div class="cat-item">
+                <div class="cat-item-head">
+                  <div class="cat-item-left">
+                    <span class="cat-bubble" style="background:${c.color}18;">${esc(c.icon)}</span>
+                    <div style="min-width:0;">
+                      <div class="cat-title">${esc(c.name)}</div>
+                      <div class="cat-meta tabular">
+                        ${stat.fixed > 0 && stat.variable > 0
+                          ? `Fixe ${formatYen(stat.fixed)} + Var. ${formatYen(stat.variable)}`
+                          : stat.fixed > 0
+                            ? `Fixe · ${pctOfIncome} % du revenu`
+                            : `${pctOfIncome} % du revenu`
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  <div class="cat-item-right tabular">
+                    <div class="cat-total" style="${isOverMax ? 'color:var(--red-dark);' : ''}">
+                      ${formatYen(stat.total)}${hasMax ? `<span style="font-weight:500;font-size:11.5px;color:var(--text-tertiary);"> / ${formatYen(maxVal)}</span>` : ''}
+                    </div>
+                    ${isOverMax ? `<div style="font-size:11px;font-weight:600;color:var(--red-dark);">+${formatYen(stat.total - maxVal)}</div>` : ''}
+                  </div>
+                </div>
+                ${hasMax ? `
+                  <div class="cat-target-track">
+                    <div class="cat-target-fill" style="width:${gaugePct.toFixed(1)}%;background:${isOverMax ? 'var(--red)' : c.color};"></div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        `;
+      };
+
+      return renderGroup('Essentiels', essentials) + renderGroup('Plaisirs', pleasures);
+    }
+
+    /* =========================================================================
+       6. ONGLET 4 : MOIS PRÉCÉDENTS & BILAN MENSUEL
+       ========================================================================= */
+    function renderHistoryScreen() {
+      const cur = currentMonthKey();
+      const allKeys = Object.keys(state.months || {}).sort().reverse();
+      const archivedKeys = allKeys.filter(k => k !== cur);
+
+      return `
+        <header class="top-bar">
+          <div>
+            <p class="screen-eyebrow">Soldes finaux & archives</p>
+            <h1 class="screen-title">Mois précédents</h1>
+          </div>
+          <button type="button" class="btn-pill btn-pill-dark" data-action="open-add-month">
+            + Ajouter un mois
+          </button>
+        </header>
+
+        ${archivedKeys.length === 0 ? `
+          <div class="card empty-msg">
+            Aucun mois archivé pour l'instant.<br />
+            Touchez « + Ajouter un mois » pour créer un mois passé ou futur.
+          </div>
+        ` : archivedKeys.map(k => {
+          const st = getMonthSummary(k);
+          const pos = st.remaining >= 0;
+          const isFuture = k > cur;
+          const miniSegs = state.categories
+            .map(c => ({ name: c.name, color: c.color, amount: st.byCat[c.id]?.total || 0 }))
+            .filter(x => x.amount > 0);
+
+          return `
+            <button type="button" class="card" style="width:100%;display:block;text-align:left;" data-action="open-history-month" data-ym="${k}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:16px;font-weight:700;color:var(--text);">${esc(monthLabelFR(k))}</span>
+                    ${isFuture ? `<span class="status-chip chip-blue">À venir</span>` : ''}
+                  </div>
+                  <div class="card-subtitle tabular" style="margin-top:3px;">
+                    Revenu ${formatYen(st.income)} · Dépensé ${formatYen(st.totalSpent)}
+                  </div>
+                </div>
+                <span class="status-chip tabular ${pos ? 'chip-green' : 'chip-red'}" style="font-size:13px;padding:6px 12px;font-weight:700;">
+                  ${formatYen(st.remaining, true)}
+                </span>
+              </div>
+              ${buildContinuousFriseHTML(miniSegs, st.income, true)}
+            </button>
+          `;
+        }).join('')}
+      `;
+    }
+
+    /* =========================================================================
+       7. ONGLET 2 : ÉPARGNE (RÉPARTITION NON DÉDUCTIVE EN % DU TOTAL)
+       ========================================================================= */
+    function renderSavingsScreen() {
+      const sav = getSavingsSummary();
+      const total = sav.totalSavings;
+      const pocketSegments = sav.pockets
+        .map(p => ({ name: p.name, color: p.color, amount: Math.round(Number(p.amount) || 0) }))
+        .filter(x => x.amount > 0);
+
+      return `
+        <header class="top-bar">
+          <div>
+            <p class="screen-eyebrow">Patrimoine cumulé</p>
+            <h1 class="screen-title">Épargne</h1>
+          </div>
+          <button type="button" class="btn-pill tabular" data-action="open-init-savings">
+            Initial · ${formatYen(sav.initial)}
+          </button>
+        </header>
+
+        <!-- Total cumulé -->
+        <section class="card card-hero">
+          <div class="hero-label-row">
+            <span class="hero-label">Épargne totale cumulée</span>
+            <span class="status-chip chip-blue">Mois clos inclus</span>
+          </div>
+
+          <div class="hero-value tabular ${total < 0 ? 'negative' : ''}">
+            ${formatYen(total)}
+          </div>
+
+          <div class="two-cols" style="padding-top:14px;border-top:1px solid var(--border);">
+            <button type="button" class="metric-pill" data-action="open-init-savings">
+              <div class="metric-label">Solde initial ✎</div>
+              <div class="metric-val tabular">${formatYen(sav.initial)}</div>
+            </button>
+            <div class="metric-pill">
+              <div class="metric-label">Cumul des mois passés</div>
+              <div class="metric-val tabular" style="color:${sav.pastMonthsSum >= 0 ? 'var(--green-dark)' : 'var(--red-dark)'};">
+                ${formatYen(sav.pastMonthsSum, true)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Où est mon épargne (Synthèse non déductive en %) -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Où est mon épargne</h2>
+              <p class="card-subtitle">Synthèse en fraction du total (non déductive)</p>
+            </div>
+            <button type="button" class="btn-pill btn-pill-dark" data-action="open-pocket">
+              + Poche
+            </button>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            ${buildContinuousFriseHTML(pocketSegments, Math.max(total, sav.pocketsSum, 1), false)}
+          </div>
+
+          ${sav.diff < 0 ? `
+            <div class="notice-banner notice-warn tabular" style="margin-bottom:12px;margin-top:0;">
+              Dépassement de répartition : les poches totalisent <strong>${formatYen(sav.pocketsSum)}</strong> (+${formatYen(Math.abs(sav.diff))} au-dessus du total).
+            </div>
+          ` : ''}
+
+          ${sav.pockets.length === 0 ? `
+            <div class="empty-msg">Ajoutez vos poches (Compte courant, Investissement, Billet d'avion…) pour visualiser la répartition.</div>
+          ` : `
+            <div class="clean-list">
+              ${sav.pockets.map(p => {
+                const amt = Math.round(Number(p.amount) || 0);
+                const pct = total > 0 ? (amt / total) * 100 : 0;
+                return `
+                  <div class="clean-row">
+                    <button type="button" class="clean-row-main" data-action="open-pocket" data-id="${p.id}">
+                      <span class="row-avatar" style="background:${p.color}18;">${esc(p.icon || '🏦')}</span>
+                      <div style="min-width:0;">
+                        <div class="row-name">${esc(p.name)}</div>
+                        <div class="row-detail tabular">${formatPctFR(pct)} % du total</div>
+                      </div>
+                    </button>
+                    <div class="row-end">
+                      <span class="row-price tabular">${formatYen(amt)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+
+              ${sav.diff > 0 && total > 0 ? `
+                <div class="clean-row" style="opacity:0.78;">
+                  <div class="clean-row-main">
+                    <span class="row-avatar">◌</span>
+                    <div>
+                      <div class="row-name">Non réparti</div>
+                      <div class="row-detail tabular">${formatPctFR((sav.diff / total) * 100)} % du total</div>
+                    </div>
+                  </div>
+                  <div class="row-end">
+                    <span class="row-price tabular">${formatYen(sav.diff)}</span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `}
+        </section>
+
+        <!-- Détail des soldes mensuels passés -->
+        <section class="card">
+          <h2 class="card-title" style="margin-bottom:4px;">Soldes mensuels comptabilisés</h2>
+          <p class="card-subtitle" style="margin-bottom:12px;">Ajoutés automatiquement à la fin de chaque mois</p>
+          ${sav.pastBreakdown.length === 0 ? `
+            <div class="empty-msg">Aucun mois antérieur terminé.</div>
+          ` : `
+            <div class="clean-list">
+              ${[...sav.pastBreakdown].reverse().map(m => `
+                <div class="clean-row">
+                  <div>
+                    <div class="row-name">${esc(m.label)}</div>
+                    <div class="row-detail tabular">Revenu ${formatYen(m.income)} − Dépensé ${formatYen(m.spent)}</div>
+                  </div>
+                  <span class="row-price tabular" style="color:${m.balance >= 0 ? 'var(--green-dark)' : 'var(--red-dark)'};">
+                    ${formatYen(m.balance, true)}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       8. ONGLET 1 : CADEAUX (CAGNOTTE 100 % ISOLÉE)
+       ========================================================================= */
+    function renderGiftsScreen() {
+      const g = getGiftsSummary();
+      const inList = [...g.received].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const outList = [...g.spent].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      return `
+        <header class="top-bar">
+          <div>
+            <p class="screen-eyebrow">100 % isolé du budget</p>
+            <h1 class="screen-title">Cadeaux</h1>
+          </div>
+          <span class="status-chip chip-neutral">🎁 Hors budget</span>
+        </header>
+
+        <section class="card card-hero">
+          <div class="hero-label-row">
+            <span class="hero-label">Cagnotte Cadeaux disponible</span>
+            <span class="status-chip ${g.available < 0 ? 'chip-red' : 'chip-green'}">
+              ${g.available < 0 ? 'Dépassement' : 'Disponible'}
+            </span>
+          </div>
+
+          <div class="hero-value tabular ${g.available < 0 ? 'negative' : ''}">
+            ${formatYen(g.available)}
+          </div>
+
+          <div class="two-cols" style="padding-top:14px;border-top:1px solid var(--border);margin-bottom:14px;">
+            <div class="metric-pill">
+              <div class="metric-label">Reçu</div>
+              <div class="metric-val tabular" style="color:var(--green-dark);">+${formatYen(g.totalIn)}</div>
+            </div>
+            <div class="metric-pill">
+              <div class="metric-label">Utilisé</div>
+              <div class="metric-val tabular">-${formatYen(g.totalOut)}</div>
+            </div>
+          </div>
+
+          <div class="two-cols">
+            <button type="button" class="btn-soft" style="background:var(--green-soft);color:var(--green-dark);" data-action="open-gift-in">
+              + Cadeau reçu
+            </button>
+            <button type="button" class="btn-soft" style="background:var(--accent);color:#FFFFFF;" data-action="open-gift-out">
+              − Dépense cadeau
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Cadeaux reçus</h2>
+              <p class="card-subtitle">Montants et sources (anniversaire, Noël…)</p>
+            </div>
+            <button type="button" class="btn-pill btn-pill-subtle" data-action="open-gift-in">+ Ajouter</button>
+          </div>
+
+          ${inList.length === 0 ? `
+            <div class="empty-msg">Aucun cadeau reçu enregistré.</div>
+          ` : `
+            <div class="clean-list">
+              ${inList.map(item => `
+                <div class="clean-row">
+                  <button type="button" class="clean-row-main" data-action="open-gift-in" data-id="${item.id}">
+                    <span class="row-avatar" style="background:var(--green-soft);">🎁</span>
+                    <div style="min-width:0;">
+                      <div class="row-name">${esc(item.source || 'Cadeau reçu')}</div>
+                      <div class="row-detail">${esc(shortDateFR(item.date))}</div>
+                    </div>
+                  </button>
+                  <div class="row-end">
+                    <span class="row-price tabular" style="color:var(--green-dark);">+${formatYen(item.amount)}</span>
+                    <button type="button" class="icon-trash-btn" data-action="delete-gift-in" data-id="${item.id}" aria-label="Supprimer">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dépenses cadeaux</h2>
+              <p class="card-subtitle">Déduites uniquement de cette cagnotte</p>
+            </div>
+            <button type="button" class="btn-pill btn-pill-subtle" data-action="open-gift-out">− Dépense</button>
+          </div>
+
+          ${outList.length === 0 ? `
+            <div class="empty-msg">Aucune dépense effectuée avec l'argent des cadeaux.</div>
+          ` : `
+            <div class="clean-list">
+              ${outList.map(item => `
+                <div class="clean-row">
+                  <button type="button" class="clean-row-main" data-action="open-gift-out" data-id="${item.id}">
+                    <span class="row-avatar">🛍️</span>
+                    <div style="min-width:0;">
+                      <div class="row-name">${esc(item.label || 'Achat cadeau')}</div>
+                      <div class="row-detail">${esc(shortDateFR(item.date))}</div>
+                    </div>
+                  </button>
+                  <div class="row-end">
+                    <span class="row-price tabular">-${formatYen(item.amount)}</span>
+                    <button type="button" class="icon-trash-btn" data-action="delete-gift-out" data-id="${item.id}" aria-label="Supprimer">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       9. ONGLET 5 : RÉGLAGES
+       ========================================================================= */
+    function renderGithubSyncCard() {
+      const isConnected = Boolean(ghSync.token && ghSync.gistId);
+      let badgeClass = 'chip-neutral';
+      let badgeText = 'Non connecté';
+
+      if (ghRuntime.status === 'syncing') {
+        badgeClass = 'chip-blue';
+        badgeText = 'Synchronisation...';
+      } else if (ghRuntime.status === 'error') {
+        badgeClass = 'chip-red';
+        badgeText = 'Erreur';
+      } else if (isConnected && (!navigator.onLine || ghSync.pendingPush)) {
+        badgeClass = 'chip-amber';
+        badgeText = 'Hors-ligne (en attente)';
+      } else if (isConnected) {
+        badgeClass = 'chip-green';
+        badgeText = ghSync.lastSyncAt ? `Synchronisé • ${formatSyncHour(ghSync.lastSyncAt)}` : 'Connecté';
+      }
+
+      return `
+        <section class="card">
+          <div class="card-header" style="align-items:flex-start;">
+            <div>
+              <h2 class="card-title">Synchronisation Cloud (GitHub)</h2>
+              <p class="card-subtitle">Sauvegarde automatique via Gist privé</p>
+            </div>
+            <span class="status-chip tabular ${badgeClass}">${esc(badgeText)}</span>
+          </div>
+
+          ${ghRuntime.errorMsg ? `
+            <div class="notice-banner notice-danger" style="margin-top:0;margin-bottom:12px;">
+              ${esc(ghRuntime.errorMsg)}
+            </div>
+          ` : ''}
+
+          <div class="form-group">
+            <label class="form-label" for="fGhTokenInput">Personal Access Token GitHub (scope gist)</label>
+            <div class="sync-input-row">
+              <input
+                type="${ui.showGhToken ? 'text' : 'password'}"
+                id="fGhTokenInput"
+                class="form-input"
+                placeholder="ghp_... ou github_pat_..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                value="${esc(ghSync.token)}"
+              />
+              <button type="button" class="sync-inline-btn" data-action="gh-toggle-token">
+                ${ui.showGhToken ? 'Masquer' : 'Afficher'}
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="fGhGistInput">ID du Gist (optionnel — détecté ou créé auto.)</label>
+            <div class="sync-input-row">
+              <input
+                type="text"
+                id="fGhGistInput"
+                class="form-input tabular"
+                placeholder="Détection ou création automatique si vide"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                value="${esc(ghSync.gistId)}"
+              />
+              ${ghSync.gistId ? `
+                <button type="button" class="sync-inline-btn" data-action="gh-copy-gist">Copier</button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${!isConnected ? `
+            <button type="button" class="btn-submit" data-action="gh-connect" ${ghRuntime.status === 'syncing' ? 'disabled' : ''}>
+              ${ghRuntime.status === 'syncing' ? 'Connexion en cours...' : 'Connecter & Synchroniser'}
+            </button>
+          ` : `
+            <button type="button" class="btn-submit" style="margin-bottom:10px;" data-action="gh-sync-now" ${ghRuntime.status === 'syncing' ? 'disabled' : ''}>
+              ${ghRuntime.status === 'syncing' ? 'Synchronisation...' : 'Synchroniser maintenant'}
+            </button>
+            <div class="two-cols" style="margin-bottom:8px;">
+              <button type="button" class="btn-soft" data-action="gh-force-push" ${ghRuntime.status === 'syncing' ? 'disabled' : ''}>
+                Envoyer vers le Cloud
+              </button>
+              <button type="button" class="btn-soft" data-action="gh-force-pull" ${ghRuntime.status === 'syncing' ? 'disabled' : ''}>
+                Récupérer du Cloud
+              </button>
+            </div>
+            <button type="button" class="btn-delete" data-action="gh-disconnect">
+              Déconnecter cet appareil
+            </button>
+          `}
+        </section>
+      `;
+    }
+
+    function renderSettingsScreen() {
+      const cur = currentMonthKey();
+      const recFixes = state.recurringFixedExpenses || [];
+      const recFixSum = recFixes.reduce((s, f) => s + Math.round(Number(f.amount) || 0), 0);
+      const ess = state.categories.filter(c => c.superCat !== 'Plaisirs');
+      const pla = state.categories.filter(c => c.superCat === 'Plaisirs');
+
+      let statusChipClass = 'chip-neutral';
+      let statusLabel = 'Non connecté';
+      if (cloud.status === 'syncing') {
+        statusChipClass = 'chip-blue';
+        statusLabel = 'Synchronisation…';
+      } else if (cloud.status === 'synced' && cloud.token) {
+        statusChipClass = 'chip-green';
+        statusLabel = cloud.lastSyncText ? `Synchronisé · ${cloud.lastSyncText}` : 'Connecté';
+      } else if (cloud.status === 'error') {
+        statusChipClass = 'chip-red';
+        statusLabel = 'Erreur';
+      }
+
+      const renderCatsGroup = (title, arr) => `
+        <div class="super-label">${title}</div>
+        <div class="clean-list">
+          ${arr.map(c => {
+            const hasMax = Number(c.budgetMax) > 0;
+            return `
+              <div class="clean-row">
+                <button type="button" class="clean-row-main" data-action="open-category" data-id="${c.id}">
+                  <span class="row-avatar" style="background:${c.color}18;">${esc(c.icon)}</span>
+                  <div style="min-width:0;">
+                    <div class="row-name">${esc(c.name)}</div>
+                    <div class="row-detail tabular">${hasMax ? `Cible max : ${formatYen(c.budgetMax)}` : 'Aucune cible max'}</div>
+                  </div>
+                </button>
+                <span style="width:10px;height:10px;border-radius:3px;background:${c.color};flex-shrink:0;"></span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      return `
+        <header class="top-bar">
+          <div>
+            <p class="screen-eyebrow">Modèle récurrent & données</p>
+            <h1 class="screen-title">Réglages</h1>
+          </div>
+          <button type="button" class="btn-pill" data-action="open-add-month">
+            + Ajouter un mois
+          </button>
+        </header>
+
+        <!-- SYNCHRONISATION CLOUD (GITHUB GIST) -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Synchronisation Cloud (GitHub)</h2>
+              <p class="card-subtitle">Sauvegarde privée automatique entre appareils</p>
+            </div>
+            <span id="cloudStatusBadge" class="status-chip ${statusChipClass}">${esc(statusLabel)}</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" for="ghTokenInput">Personal Access Token (scope : gist)</label>
+            <input type="password" id="ghTokenInput" class="form-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" value="${esc(cloud.token)}" />
+          </div>
+
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label" for="ghGistInput">Gist ID (optionnel — détecté ou créé automatiquement)</label>
+            <input type="text" id="ghGistInput" class="form-input tabular" placeholder="Auto-détection (${GIST_FILENAME})" autocomplete="off" value="${esc(cloud.gistId)}" />
+          </div>
+
+          ${cloud.status === 'error' && cloud.errorMsg ? `
+            <div class="notice-banner notice-danger" style="margin-top:0;margin-bottom:12px;">
+              ${esc(cloud.errorMsg)}
+            </div>
+          ` : ''}
+
+          ${!cloud.token ? `
+            <button type="button" class="btn-submit" data-action="cloud-connect">
+              Connecter & Synchroniser
+            </button>
+          ` : `
+            <div class="two-cols" style="margin-bottom:8px;">
+              <button type="button" class="btn-submit" data-action="cloud-sync-now">
+                Synchroniser maintenant
+              </button>
+              <button type="button" class="btn-soft" data-action="cloud-connect">
+                Mettre à jour la clé
+              </button>
+            </div>
+            <button type="button" class="btn-delete" style="margin-top:0;" data-action="cloud-disconnect">
+              Déconnecter cet appareil
+            </button>
+          `}
+        </section>
+
+        <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <h2 class="card-title">Revenu mensuel de base</h2>
+            <p class="card-subtitle tabular">Reporté chaque mois · <strong>${formatYen(state.recurringIncome)}</strong></p>
+          </div>
+          <button type="button" class="btn-pill btn-pill-subtle" data-action="open-income" data-ym="${cur}">Modifier</button>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Charges fixes récurrentes</h2>
+              <p class="card-subtitle tabular">Total mensuel : ${formatYen(recFixSum)}</p>
+            </div>
+            <button type="button" class="btn-pill btn-pill-dark" data-action="open-fixed" data-ym="${cur}">+ Charge fixe</button>
+          </div>
+          ${recFixes.length === 0 ? `
+            <div class="empty-msg">Aucune charge fixe récurrente configurée.</div>
+          ` : `
+            <div class="clean-list">
+              ${recFixes.map(f => {
+                const cat = findCategory(f.categoryId);
+                return `
+                  <div class="clean-row">
+                    <button type="button" class="clean-row-main" data-action="open-fixed" data-ym="${cur}" data-id="${f.id}">
+                      <span class="row-avatar" style="background:${cat.color}18;">${esc(cat.icon)}</span>
+                      <div style="min-width:0;">
+                        <div class="row-name">${esc(f.label)}</div>
+                        <div class="row-detail">${esc(cat.name)}</div>
+                      </div>
+                    </button>
+                    <span class="row-price tabular">${formatYen(f.amount)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Catégories & Sur-catégories</h2>
+              <p class="card-subtitle">Touchez une catégorie pour la modifier</p>
+            </div>
+            <button type="button" class="btn-pill btn-pill-dark" data-action="open-category">+ Catégorie</button>
+          </div>
+          ${renderCatsGroup('Essentiels', ess)}
+          ${renderCatsGroup('Plaisirs', pla)}
+        </section>
+
+        ${renderGithubSyncCard()}
+
+        <section class="card">
+          <h2 class="card-title" style="margin-bottom:4px;">Pérennité & Données</h2>
+          <p class="card-subtitle" style="margin-bottom:14px;">Sauvegarde locale automatique sur cet appareil</p>
+          <button type="button" class="btn-soft" style="margin-bottom:10px;" data-action="open-add-month">
+            + Ajouter un mois manuellement
+          </button>
+          <div class="two-cols" style="margin-bottom:10px;">
+            <button type="button" class="btn-soft" data-action="export-json">Exporter JSON</button>
+            <button type="button" class="btn-soft" data-action="trigger-import">Importer JSON</button>
+          </div>
+          <button type="button" class="btn-soft" style="margin-bottom:8px;" data-action="open-clear-blank">
+            Vider pour démarrer à zéro
+          </button>
+          <button type="button" class="btn-delete" style="margin-top:0;" data-action="open-reset-demo">
+            Réinitialiser les données de démonstration
+          </button>
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       10. MODALES (BOTTOM SHEETS) & LOGIQUE MÉTIER
+       ========================================================================= */
+    function openSheet(title, innerHTML, onMount) {
+      const panel = document.getElementById('sheetPanel');
+      panel.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <h3 class="sheet-title">${esc(title)}</h3>
+          <button type="button" class="sheet-close" data-action="close-sheet" aria-label="Fermer">✕</button>
+        </div>
+        ${innerHTML}
+      `;
+      document.getElementById('sheetOverlay').classList.add('open');
+      if (typeof onMount === 'function') onMount(panel);
+    }
+
+    function closeSheet() {
+      document.getElementById('sheetOverlay').classList.remove('open');
+    }
+
+    function buildCategorySelectOptions(selectedId) {
+      const ess = state.categories.filter(c => c.superCat !== 'Plaisirs');
+      const pla = state.categories.filter(c => c.superCat === 'Plaisirs');
+      return `
+        <optgroup label="Essentiels">
+          ${ess.map(c => `<option value="${esc(c.id)}" ${c.id === selectedId ? 'selected' : ''}>${esc(c.icon)} ${esc(c.name)}</option>`).join('')}
+        </optgroup>
+        <optgroup label="Plaisirs">
+          ${pla.map(c => `<option value="${esc(c.id)}" ${c.id === selectedId ? 'selected' : ''}>${esc(c.icon)} ${esc(c.name)}</option>`).join('')}
+        </optgroup>
+      `;
+    }
+
+    function renderColorSwatches(activeColor) {
+      return `
+        <input type="hidden" id="fPickedColor" value="${esc(activeColor)}" />
+        <div class="swatches-row">
+          ${COLOR_PALETTE.map(c => `
+            <button type="button" class="color-dot-pick ${c === activeColor ? 'active' : ''}" style="background:${c};" data-swatch="${c}" aria-label="Couleur ${c}"></button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* 1. Revenu mensuel (Par défaut : Ce mois et les suivants ; case à cocher pour exception) */
+    function openIncomeSheet(ym) {
+      const val = Math.round(Number(state.months[ym]?.income ?? state.recurringIncome) || 0);
+      openSheet(`Revenu — ${monthLabelFR(ym)}`, `
+        <form id="incomeForm">
+          <div class="form-group">
+            <label class="form-label">Revenu mensuel (¥)</label>
+            <input type="number" id="fIncomeAmount" class="form-input form-input-big tabular" min="0" step="1" inputmode="numeric" required value="${val}" />
+          </div>
+          <label class="exception-check">
+            <input type="checkbox" id="fIncomeOnlyThis" />
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);">Appliquer seulement à ce mois-ci (exception)</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">
+                Non coché (normal) : s'applique à ce mois et aux suivants sans modifier les mois passés.
+              </div>
+            </div>
+          </label>
+          <button type="submit" class="btn-submit">Enregistrer</button>
+        </form>
+      `, (panel) => {
+        panel.querySelector('#incomeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amount = Math.max(0, Math.round(Number(panel.querySelector('#fIncomeAmount').value) || 0));
+          const onlyThis = panel.querySelector('#fIncomeOnlyThis').checked;
+
+          if (state.months[ym]) state.months[ym].income = amount;
+          if (!onlyThis) {
+            state.recurringIncome = amount;
+            Object.keys(state.months).forEach(k => {
+              if (k >= ym) state.months[k].income = amount;
+            });
+          }
+
+          saveState();
+          closeSheet();
+          renderApp();
+          showToast(onlyThis ? 'Revenu modifié pour ce mois uniquement' : 'Revenu mis à jour (ce mois et suivants)');
+        });
+      });
+    }
+
+    /* 2. Charge fixe (Par défaut : Ce mois et les suivants ; case à cocher pour exception) */
+    function openFixedExpenseSheet(ym, fixedId) {
+      const m = state.months[ym];
+      const existing = fixedId
+        ? (m?.fixedExpenses.find(f => f.id === fixedId) || state.recurringFixedExpenses.find(f => f.id === fixedId))
+        : null;
+
+      openSheet(existing ? 'Modifier la charge fixe' : 'Nouvelle charge fixe', `
+        <form id="fixedForm">
+          <div class="form-group">
+            <label class="form-label">Libellé</label>
+            <input type="text" id="fFixLabel" class="form-input" required placeholder="Ex : Loyer, Internet, Suica…" value="${existing ? esc(existing.label) : ''}" />
+          </div>
+          <div class="two-cols">
+            <div class="form-group">
+              <label class="form-label">Montant (¥)</label>
+              <input type="number" id="fFixAmount" class="form-input tabular" min="0" step="1" inputmode="numeric" required value="${existing ? Math.round(existing.amount) : ''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Catégorie</label>
+              <select id="fFixCat" class="form-select">
+                ${buildCategorySelectOptions(existing ? existing.categoryId : state.categories[0]?.id)}
+              </select>
+            </div>
+          </div>
+          <label class="exception-check">
+            <input type="checkbox" id="fFixOnlyThis" />
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);">Appliquer seulement à ce mois-ci (exception)</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">
+                Non coché (normal) : s'applique à ce mois et aux suivants.
+              </div>
+            </div>
+          </label>
+          <button type="submit" class="btn-submit">Enregistrer</button>
+          ${existing ? `<button type="button" id="btnDeleteFixed" class="btn-delete">Supprimer cette charge fixe</button>` : ''}
+        </form>
+      `, (panel) => {
+        panel.querySelector('#fixedForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const label = panel.querySelector('#fFixLabel').value.trim();
+          const amount = Math.max(0, Math.round(Number(panel.querySelector('#fFixAmount').value) || 0));
+          const categoryId = panel.querySelector('#fFixCat').value;
+          const onlyThis = panel.querySelector('#fFixOnlyThis').checked;
+          const id = existing ? existing.id : makeId('fix');
+
+          const upsert = (list) => {
+            const idx = list.findIndex(x => x.id === id);
+            if (idx >= 0) list[idx] = { id, label, amount, categoryId };
+            else list.push({ id, label, amount, categoryId });
+          };
+
+          if (state.months[ym]) upsert(state.months[ym].fixedExpenses);
+          if (!onlyThis) {
+            upsert(state.recurringFixedExpenses);
+            Object.keys(state.months).forEach(k => {
+              if (k >= ym) upsert(state.months[k].fixedExpenses);
+            });
+          }
+
+          saveState();
+          closeSheet();
+          renderApp();
+          showToast(onlyThis ? 'Charge fixe modifiée sur ce mois' : 'Charge fixe mise à jour (ce mois et suivants)');
+        });
+
+        const delBtn = panel.querySelector('#btnDeleteFixed');
+        if (delBtn && existing) {
+          delBtn.addEventListener('click', () => {
+            const onlyThis = panel.querySelector('#fFixOnlyThis').checked;
+            if (state.months[ym]) {
+              state.months[ym].fixedExpenses = state.months[ym].fixedExpenses.filter(f => f.id !== existing.id);
+            }
+            if (!onlyThis) {
+              state.recurringFixedExpenses = state.recurringFixedExpenses.filter(f => f.id !== existing.id);
+              Object.keys(state.months).forEach(k => {
+                if (k >= ym) {
+                  state.months[k].fixedExpenses = state.months[k].fixedExpenses.filter(f => f.id !== existing.id);
+                }
+              });
+            }
+            saveState();
+            closeSheet();
+            renderApp();
+            showToast('Charge fixe supprimée');
+          });
+        }
+      });
+    }
+
+    /* 3. Dépense variable du mois */
+    function openVarExpenseSheet(ym, expId) {
+      const m = state.months[ym];
+      const existing = expId ? m?.variableExpenses.find(v => v.id === expId) : null;
+      const defDate = ym === currentMonthKey() ? todayISO() : `${ym}-01`;
+      const defaultCat = state.categories.find(c => c.id === 'cat_alim')?.id || state.categories[0]?.id;
+
+      openSheet(existing ? 'Modifier la dépense' : 'Nouvelle dépense', `
+        <form id="varExpForm">
+          <div class="form-group">
+            <label class="form-label">Montant (¥)</label>
+            <input type="number" id="fVarAmount" class="form-input form-input-big tabular" min="1" step="1" inputmode="numeric" placeholder="0" required value="${existing ? Math.round(existing.amount) : ''}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catégorie</label>
+            <select id="fVarCat" class="form-select">
+              ${buildCategorySelectOptions(existing ? existing.categoryId : defaultCat)}
+            </select>
+          </div>
+          <div class="two-cols">
+            <div class="form-group">
+              <label class="form-label">Libellé (optionnel)</label>
+              <input type="text" id="fVarLabel" class="form-input" placeholder="Ex : Konbini, Ramen…" value="${existing ? esc(existing.label || '') : ''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date</label>
+              <input type="date" id="fVarDate" class="form-input" required value="${existing ? existing.date : defDate}" />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit">Enregistrer</button>
+          ${existing ? `<button type="button" id="btnDeleteVar" class="btn-delete">Supprimer la dépense</button>` : ''}
+        </form>
+      `, (panel) => {
+        const amtInput = panel.querySelector('#fVarAmount');
+        if (!existing && amtInput) setTimeout(() => amtInput.focus(), 60);
+
+        panel.querySelector('#varExpForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amount = Math.max(1, Math.round(Number(amtInput.value) || 0));
+          const categoryId = panel.querySelector('#fVarCat').value;
+          const label = panel.querySelector('#fVarLabel').value.trim();
+          const date = panel.querySelector('#fVarDate').value || defDate;
+
+          const list = state.months[ym].variableExpenses;
+          if (existing) {
+            const idx = list.findIndex(v => v.id === existing.id);
+            if (idx >= 0) list[idx] = { id: existing.id, amount, categoryId, label, date };
+          } else {
+            list.push({ id: makeId('v'), amount, categoryId, label, date });
+          }
+
+          saveState();
+          closeSheet();
+          renderApp();
+          showToast(existing ? 'Dépense modifiée' : 'Dépense ajoutée');
+        });
+
+        const delBtn = panel.querySelector('#btnDeleteVar');
+        if (delBtn && existing) {
+          delBtn.addEventListener('click', () => {
+            removeVarExpense(ym, existing.id);
+            closeSheet();
+          });
+        }
+      });
+    }
+
+    function removeVarExpense(ym, expId) {
+      if (!state.months[ym]) return;
+      state.months[ym].variableExpenses = state.months[ym].variableExpenses.filter(v => v.id !== expId);
+      saveState();
+      renderApp();
+      showToast('Dépense supprimée');
+    }
+
+    /* 4. Ajout manuel d'un mois */
+    function openAddMonthSheet() {
+      const suggested = offsetMonthKey(currentMonthKey(), -3);
+      openSheet('Ajouter un mois', `
+        <form id="addMonthForm">
+          <div class="form-group">
+            <label class="form-label">Mois (AAAA-MM)</label>
+            <input type="month" id="fNewMonthYm" class="form-input" required value="${suggested}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Revenu pour ce mois (¥)</label>
+            <input type="number" id="fNewMonthInc" class="form-input tabular" min="0" step="1" inputmode="numeric" required value="${Math.round(Number(state.recurringIncome) || 0)}" />
+          </div>
+          <p style="font-size:12px;color:var(--text-secondary);margin:0 0 14px;">
+            Les charges fixes récurrentes seront automatiquement incluses et les dépenses variables partiront à 0 ¥.
+          </p>
+          <button type="submit" class="btn-submit">Créer et ouvrir</button>
+        </form>
+      `, (panel) => {
+        panel.querySelector('#addMonthForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const ym = panel.querySelector('#fNewMonthYm').value;
+          const inc = Math.max(0, Math.round(Number(panel.querySelector('#fNewMonthInc').value) || 0));
+          if (!ym) return;
+
+          const existed = Boolean(state.months[ym]);
+          if (!existed) {
+            state.months[ym] = {
+              income: inc,
+              fixedExpenses: JSON.parse(JSON.stringify(state.recurringFixedExpenses || [])),
+              variableExpenses: []
+            };
+            saveState();
+          }
+          closeSheet();
+
+          if (ym === currentMonthKey()) {
+            goTab('current');
+          } else {
+            ui.tab = 'history';
+            ui.historyMonthDetail = ym;
+            renderApp();
+          }
+          showToast(existed ? 'Ouverture du mois existant' : `${monthLabelFR(ym)} créé`);
+        });
+      });
+    }
+
+    /* 5. CRUD Catégories */
+    function openCategorySheet(catId) {
+      const existing = catId ? state.categories.find(c => c.id === catId) : null;
+      const pickedColor = existing ? existing.color : COLOR_PALETTE[0];
+
+      openSheet(existing ? 'Modifier la catégorie' : 'Nouvelle catégorie', `
+        <form id="catForm">
+          <div class="two-cols">
+            <div class="form-group">
+              <label class="form-label">Nom</label>
+              <input type="text" id="fCatName" class="form-input" required placeholder="Ex : Sport" value="${existing ? esc(existing.name) : ''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Icône (emoji)</label>
+              <input type="text" id="fCatIcon" class="form-input" required maxlength="4" value="${existing ? esc(existing.icon) : '✨'}" />
+            </div>
+          </div>
+          <div class="two-cols">
+            <div class="form-group">
+              <label class="form-label">Sur-catégorie</label>
+              <select id="fCatSuper" class="form-select">
+                <option value="Essentiels" ${(!existing || existing.superCat !== 'Plaisirs') ? 'selected' : ''}>Essentiels</option>
+                <option value="Plaisirs" ${(existing && existing.superCat === 'Plaisirs') ? 'selected' : ''}>Plaisirs</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Budget max cible (¥)</label>
+              <input type="number" id="fCatMax" class="form-input tabular" min="0" step="1" inputmode="numeric" placeholder="Vide = aucun" value="${existing && Number(existing.budgetMax) > 0 ? Math.round(existing.budgetMax) : ''}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Couleur dans la frise</label>
+            ${renderColorSwatches(pickedColor)}
+          </div>
+          <button type="submit" class="btn-submit">Enregistrer</button>
+          ${existing && state.categories.length > 1 ? `<button type="button" id="btnDeleteCat" class="btn-delete">Supprimer cette catégorie</button>` : ''}
+        </form>
+      `, (panel) => {
+        panel.querySelector('#catForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = panel.querySelector('#fCatName').value.trim();
+          const icon = panel.querySelector('#fCatIcon').value.trim() || '📌';
+          const superCat = panel.querySelector('#fCatSuper').value;
+          const rawMax = panel.querySelector('#fCatMax').value.trim();
+          const budgetMax = rawMax && Number(rawMax) > 0 ? Math.round(Number(rawMax)) : null;
+          const color = panel.querySelector('#fPickedColor').value || COLOR_PALETTE[0];
+
+          if (existing) {
+            const idx = state.categories.findIndex(c => c.id === existing.id);
+            if (idx >= 0) state.categories[idx] = { id: existing.id, name, icon, superCat, budgetMax, color };
+          } else {
+            state.categories.push({ id: makeId('cat'), name, icon, superCat, budgetMax, color });
+          }
+
+          saveState();
+          closeSheet();
+          renderApp();
+          showToast(existing ? 'Catégorie modifiée' : 'Catégorie ajoutée');
+        });
+
+        const delBtn = panel.querySelector('#btnDeleteCat');
+        if (delBtn && existing) {
+          delBtn.addEventListener('click', () => {
+            state.categories = state.categories.filter(c => c.id !== existing.id);
+            saveState();
+            closeSheet();
+            renderApp();
+            showToast('Catégorie supprimée');
+          });
+        }
+      });
+    }
+
+    /* 6. Épargne : Solde initial & Poches non déductives */
+    function openInitialSavingsSheet() {
+      openSheet('Solde initial d’épargne', `
+        <form id="initSavForm">
+          <div class="form-group">
+            <label class="form-label">Solde initial avant suivi (¥)</label>
+            <input type="number" id="fInitSav" class="form-input form-input-big tabular" step="1" inputmode="numeric" required value="${Math.round(Number(state.savings.initialAmount) || 0)}" />
+          </div>
+          <p style="font-size:12px;color:var(--text-secondary);margin:0 0 14px;">
+            Les soldes finaux des mois passés s'ajoutent automatiquement à ce montant.
+          </p>
+          <button type="submit" class="btn-submit">Enregistrer</button>
+        </form>
+      `, (panel) => {
+        panel.querySelector('#initSavForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.savings.initialAmount = Math.round(Number(panel.querySelector('#fInitSav').value) || 0);
+          saveState();
+          closeSheet();
+          renderApp();
+          showToast('Solde initial mis à jour');
+        });
+      });
+    }
+
+    function openPocketSheet(pocketId) {
+      const existing = pocketId ? state.savings.pockets.find(p => p.id === pocketId) : null;
+      const color = existing ? existing.color : COLOR_PALETTE[2];
+
+      openSheet(existing ? 'Modifier la poche' : 'Nouvelle poche d’épargne', `
+        <form id="pocketForm">
+          <div class="form-group">
+            <label class="form-label">Destination / Compte</label>
+            <input type="text" id="fPocName" class="form-input" required placeholder="Ex : Compte courant, Billet avion France…" value="${existing ? esc(existing.name) : ''}" />
+          </div>
+          <div class="two-cols">
+            <div class="form-group">
+              <label class="form-label">Montant (¥)</label>
+              <input type="number" id="fPocAmt" class="form-input tabular" min="0" step="1" inputmode="numeric" required value="${existing ? Math.round(existing.amount) : ''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Icône</label>
+              <input type="text" id="fPocIcon" class="form-input" maxlength="4" value="${existing ? esc(existing.icon || '🏦') : '🏦'}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Couleur</label>
+            ${renderColorSwatches(color)}
+          </div>
+          <button type="submit" class="btn-submit">Enregistrer</button>
+          ${existing ? `<button type="button" id="btnDeletePocket" class="btn-delete">Supprimer cette poche</button>` : ''}
+        </form>
+      `, (panel) => {
+        panel.querySelector('#pocketForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = panel.querySelector('#fPocName').value.trim();
+          const amount = Math.max(0, Math.round(Number(panel.querySelector('#fPocAmt').value) || 0));
+          const icon = panel.querySelector('#fPocIcon').value.trim() || '🏦';
+          const picked = panel.querySelector('#fPickedColor').value || COLOR_PALETTE[2];
+
+          if (existing) {
+            const idx = state.savings.pockets.findIndex(p => p.id === existing.id);
+            if (idx >= 0) state.savings.pockets[idx] = { id: existing.id, name, amount, icon, color: picked };
+          } else {
+            state.savings.pockets.push({ id: makeId('poc'), name, amount, icon, color: picked });
+          }
+
+          saveState();
+          closeSheet();
+          renderApp();
+          showToast('Poche d’épargne enregistrée');
+        });
+
+        const delBtn = panel.querySelector('#btnDeletePocket');
+        if (delBtn && existing) {
+          delBtn.addEventListener('click', () => {
+            state.savings.pockets = state.savings.pockets.filter(p => p.id !== existing.id);
+            saveState();
+            closeSheet();
+            renderApp();
+            showToast('Poche supprimée');
+          });
+        }
+      });
+    }
+
+    /* 7. Cadeaux reçus & Dépenses cadeaux */
+    function openGiftChooserSheet() {
+      openSheet('Cagnotte Cadeaux', `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" class="btn-submit" style="background:var(--green-dark);" data-action="open-gift-in">
+            + Enregistrer un cadeau reçu
+          </button>
+          <button type="button" class="btn-submit" data-action="open-gift-out">
+            − Enregistrer une dépense cadeau
+          </button>
+        </div>
+      `);
+    }
+
+    function openGiftInSheet(id) {
+      const existing = id ? state.gifts.received.find(r => r.id === id) : null;
+      openSheet(existing ? 'Modifier le cadeau reçu' : 'Nouveau cadeau reçu', `
+        <form id="giftInForm">
+          <div class="form-group">
+            <label class="form-label">Montant reçu (¥)</label>
+            <input type="number" id="fGiftInAmt" class="form-input form-input-big tabular" min="1" step="1" inputmode="numeric" required placeholder="0" value="${existing ? Math.round(existing.amount) : ''}" />
+          </div>
+          <div class="two-cols">
+            <div class="form-group">
+              <label class="form-label">Source / Occasion</label>
+              <input type="text" id="fGiftInSrc" class="form-input" placeholder="Ex : Noël, Anniversaire…" value="${existing ? esc(existing.source || '') : ''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date</label>
+              <input type="date" id="fGiftInDate" class="form-input" required value="${existing ? existing.date : todayISO()}" />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit">Enregistrer</button>
+        </form>
+      `, (panel) => {
+        panel.querySelector('#giftInForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amount = Math.max(1, Math.round(Number(panel.querySelector('#fGiftInAmt').value) || 0));
+          const source = panel.querySelector('#fGiftInSrc').value.trim();
+          const date = panel.querySelector('#fGiftInDate').value || todayISO();
+
+          if (existing) {
+            const idx = state.gifts.received.findIndex(r => r.id === existing.id);
+            if (idx >= 0) state.gifts.received[idx] = { id: existing.id, amount, source, date };
+          } else {
+            state.gifts.received.push({ id: makeId('gi'), amount, source, date });
+          }
+
+          saveState();
+          closeSheet();
+          renderApp();
+          showToast('Cadeau reçu enregistré');
+        });
+      });
+    }
+
+    function openGiftOutSheet(id) {
+      const existing = id ? state.gifts.spent.find(s => s.id === id) : null;
+      openSheet(existing ? 'Modifier la dépense cadeau' : 'Nouvelle dépense cadeau', `
+        <form id="giftOutForm">
+          <div class="form-group">
+            <label class="form-label">Montant dépensé (¥)</label>
+            <input type="number" id="fGiftOutAmt" class="form-input form-input-big tabular" min="1" step="1" inputmode="numeric" required placeholder="0" value="${existing ? Math.round(existing.amount) : ''}" />
+          </div>
+          <div class="two-cols">
+            <div class="form-group">
+              <label class="form-label">Libellé</label>
+              <input type="text" id="fGiftOutLbl" class="form-input" placeholder="Ex : Écouteurs Sony…" value="${existing ? esc(existing.label || '') : ''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date</label>
+              <input type="date" id="fGiftOutDate" class="form-input" required value="${existing ? existing.date : todayISO()}" />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit">Enregistrer</button>
+        </form>
+      `, (panel) => {
+        panel.querySelector('#giftOutForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amount = Math.max(1, Math.round(Number(panel.querySelector('#fGiftOutAmt').value) || 0));
+          const label = panel.querySelector('#fGiftOutLbl').value.trim();
+          const date = panel.querySelector('#fGiftOutDate').value || todayISO();
+
+          if (existing) {
+            const idx = state.gifts.spent.findIndex(s => s.id === existing.id);
+            if (idx >= 0) state.gifts.spent[idx] = { id: existing.id, amount, label, date };
+          } else {
+            state.gifts.spent.push({ id: makeId('go'), amount, label, date });
+          }
+
+          saveState();
+          closeSheet();
+          renderApp();
+          showToast('Dépense cadeau enregistrée');
+        });
+      });
+    }
+
+    /* 8. Export / Import / Réinitialisation */
+    function exportJsonFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mon-budget-yen-${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Export JSON téléchargé');
+    }
+
+    function openResetDemoSheet() {
+      openSheet('Réinitialiser les données ?', `
+        <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.5;margin:0 0 16px;">
+          Les données actuelles seront remplacées par les données de démonstration complètes en Yens (¥).
+        </p>
+        <div class="two-cols">
+          <button type="button" class="btn-soft" data-action="close-sheet">Annuler</button>
+          <button type="button" id="btnConfirmReset" class="btn-submit" style="background:var(--red-dark);">Réinitialiser</button>
+        </div>
+      `, (panel) => {
+        panel.querySelector('#btnConfirmReset').addEventListener('click', () => {
+          state = buildDemoState();
+          saveState();
+          closeSheet();
+          ui.historyMonthDetail = null;
+          ui.tab = 'current';
+          renderApp();
+          showToast('Données de démonstration restaurées');
+        });
+      });
+    }
+
+    function openClearBlankSheet() {
+      openSheet('Démarrer à zéro ?', `
+        <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.5;margin:0 0 16px;">
+          Toutes les dépenses de démonstration seront effacées pour démarrer votre vrai suivi avec vos catégories prêtes et un solde à 0 ¥.
+        </p>
+        <div class="two-cols">
+          <button type="button" class="btn-soft" data-action="close-sheet">Annuler</button>
+          <button type="button" id="btnConfirmBlank" class="btn-submit" style="background:var(--red-dark);">Vider et démarrer</button>
+        </div>
+      `, (panel) => {
+        panel.querySelector('#btnConfirmBlank').addEventListener('click', () => {
+          state = buildBlankState();
+          saveState();
+          closeSheet();
+          ui.historyMonthDetail = null;
+          ui.tab = 'current';
+          renderApp();
+          showToast('Application prête à zéro');
+        });
+      });
+    }
+
+    /* =========================================================================
+       11. DÉLÉGATION D'ÉVÉNEMENTS PROPRE (ZÉRO HANDLER INLINE FRAGILE)
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      // Navigation onglets du bas
+      const navBtn = e.target.closest('[data-nav]');
+      if (navBtn) {
+        goTab(navBtn.getAttribute('data-nav'));
+        return;
+      }
+
+      // Pastille de couleur dans une modale
+      const swatchBtn = e.target.closest('[data-swatch]');
+      if (swatchBtn) {
+        const color = swatchBtn.getAttribute('data-swatch');
+        const hidden = document.getElementById('fPickedColor');
+        if (hidden) hidden.value = color;
+        swatchBtn.parentElement.querySelectorAll('.color-dot-pick').forEach(b => b.classList.remove('active'));
+        swatchBtn.classList.add('active');
+        return;
+      }
+
+      // Fermeture en cliquant sur le fond sombre de l'overlay
+      if (e.target.id === 'sheetOverlay') {
+        closeSheet();
+        return;
+      }
+
+      // Actions déclaratives via data-action
+      const actEl = e.target.closest('[data-action]');
+      if (!actEl) return;
+
+      const action = actEl.getAttribute('data-action');
+      const ym = actEl.getAttribute('data-ym');
+      const id = actEl.getAttribute('data-id');
+
+      switch (action) {
+        case 'close-sheet':
+          closeSheet();
+          break;
+        case 'open-income':
+          openIncomeSheet(ym || currentMonthKey());
+          break;
+        case 'toggle-fixed':
+          ui.showFixedInMonth = !ui.showFixedInMonth;
+          renderApp();
+          break;
+        case 'open-fixed':
+          openFixedExpenseSheet(ym || currentMonthKey(), id || null);
+          break;
+        case 'open-var':
+          openVarExpenseSheet(ym || currentMonthKey(), id || null);
+          break;
+        case 'delete-var':
+          removeVarExpense(ym, id);
+          break;
+        case 'open-history-month':
+          ui.historyMonthDetail = ym;
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          break;
+        case 'close-history-month':
+          ui.historyMonthDetail = null;
+          renderApp();
+          break;
+        case 'open-add-month':
+          openAddMonthSheet();
+          break;
+        case 'open-init-savings':
+          openInitialSavingsSheet();
+          break;
+        case 'open-pocket':
+          openPocketSheet(id || null);
+          break;
+        case 'open-gift-in':
+          openGiftInSheet(id || null);
+          break;
+        case 'open-gift-out':
+          openGiftOutSheet(id || null);
+          break;
+        case 'delete-gift-in':
+          state.gifts.received = state.gifts.received.filter(r => r.id !== id);
+          saveState();
+          renderApp();
+          showToast('Cadeau supprimé');
+          break;
+        case 'delete-gift-out':
+          state.gifts.spent = state.gifts.spent.filter(s => s.id !== id);
+          saveState();
+          renderApp();
+          showToast('Dépense cadeau supprimée');
+          break;
+        case 'open-category':
+          openCategorySheet(id || null);
+          break;
+        case 'gh-toggle-token': {
+          const tokEl = document.getElementById('fGhTokenInput');
+          const gistEl = document.getElementById('fGhGistInput');
+          if (tokEl) ghSync.token = tokEl.value;
+          if (gistEl) ghSync.gistId = gistEl.value;
+          ui.showGhToken = !ui.showGhToken;
+          renderApp();
+          break;
+        }
+        case 'gh-copy-gist':
+          copyGistIdToClipboard();
+          break;
+        case 'gh-connect': {
+          const tok = document.getElementById('fGhTokenInput')?.value || '';
+          const gid = document.getElementById('fGhGistInput')?.value || '';
+          connectAndSyncGitHub(tok, gid);
+          break;
+        }
+        case 'gh-sync-now': {
+          const tok = document.getElementById('fGhTokenInput')?.value.trim();
+          const gid = document.getElementById('fGhGistInput')?.value.trim();
+          if (tok && tok !== ghSync.token) {
+            connectAndSyncGitHub(tok, gid || '');
+          } else if (gid && gid !== ghSync.gistId) {
+            connectAndSyncGitHub(ghSync.token, gid);
+          } else {
+            autoSyncOnActive(false);
+          }
+          break;
+        }
+        case 'gh-force-push':
+          pushToGist(false);
+          break;
+        case 'gh-force-pull':
+          pullFromGist(true, false);
+          break;
+        case 'gh-disconnect':
+          disconnectGitHubSync();
+          break;
+        case 'export-json':
+          exportJsonFile();
+          break;
+        case 'trigger-import':
+          document.getElementById('importFileInput').click();
+          break;
+        case 'open-reset-demo':
+          openResetDemoSheet();
+          break;
+        case 'open-clear-blank':
+          openClearBlankSheet();
+          break;
+        case 'cloud-connect': {
+          const tokEl = document.getElementById('ghTokenInput');
+          const gistEl = document.getElementById('ghGistInput');
+          const tok = (tokEl?.value || '').trim();
+          const gid = (gistEl?.value || '').trim();
+          if (!tok) {
+            showToast('Collez votre clé GitHub (ghp_…)');
+            return;
+          }
+          cloud.token = tok;
+          cloud.gistId = gid;
+          saveCloudConfig();
+          syncWithGist({ silent: false, forceConnect: true });
+          break;
+        }
+        case 'cloud-sync-now':
+          syncWithGist({ silent: false, forceConnect: false });
+          break;
+        case 'cloud-disconnect':
+          clearTimeout(cloud.pushTimer);
+          cloud.token = '';
+          cloud.gistId = '';
+          cloud.status = 'disconnected';
+          cloud.lastSyncText = '';
+          cloud.errorMsg = '';
+          saveCloudConfig();
+          renderApp();
+          showToast('Appareil déconnecté du Cloud');
+          break;
+      }
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || typeof data !== 'object' || !data.months || !Array.isArray(data.categories)) {
+            throw new Error('Invalid JSON');
+          }
+          state = data;
+          ensureCurrentCalendarMonth();
+          saveState();
+          renderApp();
+          showToast('Sauvegarde importée');
+        } catch (err) {
+          showToast('Fichier JSON invalide');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state) {
+        ensureCurrentCalendarMonth();
+        renderApp();
+        if (cloud.token) {
+          syncWithGist({ silent: true, forceConnect: false });
+        }
+      }
+    });
+
+    /* Démarrage */
+    loadCloudConfig();
+    loadState();
+    renderApp();
+    if (cloud.token) {
+      syncWithGist({ silent: true, forceConnect: false });
+    }
+  </script>
+</body>
+</html>
